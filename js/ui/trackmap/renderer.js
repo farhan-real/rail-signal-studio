@@ -162,15 +162,81 @@
             return colors;
         },
 
+        measureLabelBox: function(x, y, text, fontSize, anchor) {
+            var w = Math.max(14, String(text).length * (fontSize * 0.62)) + 6;
+            var x1, x2;
+            if (anchor === 'start') {
+                x1 = x - 2; x2 = x + w;
+            } else if (anchor === 'end') {
+                x1 = x - w; x2 = x + 2;
+            } else {
+                x1 = x - w / 2; x2 = x + w / 2;
+            }
+            return { x1: x1, y1: y - fontSize, x2: x2, y2: y + 3 };
+        },
+
+        boxesOverlap: function(a, b) {
+            return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+        },
+
+        distToSeg: function(px, py, ax, ay, bx, by) {
+            var dx = bx - ax, dy = by - ay;
+            var len2 = dx * dx + dy * dy;
+            if (len2 < 0.001) return Math.hypot(px - ax, py - ay);
+            var t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+            return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+        },
+
+        pickBestLabel: function(candidates, text, fontSize, placedBoxes, trackSegs) {
+            var best = candidates[0], bestBox = null, bestScore = Infinity;
+            for (var i = 0; i < candidates.length; i++) {
+                var c = candidates[i];
+                var box = this.measureLabelBox(c.x, c.y, text, fontSize, c.anchor);
+                var score = c.penalty || 0;
+                for (var b = 0; b < placedBoxes.length; b++) {
+                    if (this.boxesOverlap(box, placedBoxes[b])) score += 10000;
+                }
+                if (trackSegs && trackSegs.length) {
+                    var cy = (box.y1 + box.y2) / 2, cx = (box.x1 + box.x2) / 2;
+                    var ptsX = [box.x1 + 3, cx, box.x2 - 3];
+                    var hitTrack = false;
+                    for (var s = 0; s < trackSegs.length && !hitTrack; s++) {
+                        var sg = trackSegs[s];
+                        for (var p = 0; p < ptsX.length; p++) {
+                            if (this.distToSeg(ptsX[p], cy, sg.x1, sg.y1, sg.x2, sg.y2) < 9) {
+                                hitTrack = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (hitTrack) score += 600;
+                }
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = c;
+                    bestBox = box;
+                    if (score === 0) break;
+                }
+            }
+            if (bestBox) placedBoxes.push(bestBox);
+            return best;
+        },
+
         render: function(selectedTrainId) {
             var isVert = NetworkState.mapOrientation === 'vertical';
             var unlined = this.getUnlinedBlocksMap();
+            var placedBoxes = [];
+            var trackSegs = [];
+            var blockLabelQueue = [];
             var out = '<g class="tm-layer-blocks">';
 
             for (var i = 0; i < NetworkState.blocks.length; i++) {
                 var blk = NetworkState.blocks[i];
                 var basePts = this.getBlockPolyline(blk, isVert);
                 if (!basePts) continue;
+                for (var sg = 0; sg < basePts.length - 1; sg++) {
+                    trackSegs.push({ x1: basePts[sg].x, y1: basePts[sg].y, x2: basePts[sg + 1].x, y2: basePts[sg + 1].y });
+                }
                 var drawPts = this.clonePts(basePts);
                 if (this.isBlockDisconnectedAtNode(blk.id, blk.fromNode)) this.trimStart(drawPts, 17);
                 if (this.isBlockDisconnectedAtNode(blk.id, blk.toNode)) this.trimEnd(drawPts, 17);
@@ -189,11 +255,8 @@
                 out += '<path d="' + dDraw + '" stroke="#111118" stroke-width="10" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
                 out += '<path d="' + dDraw + '" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
 
-                var mid = this.evalBlockAt(basePts, 0.45);
-                var lblY = mid.y + (isVert ? 0 : 18);
-                var lblX = mid.x + (isVert ? -28 : 0);
                 var lblCol = blk.occupied ? '#fca5a5' : (isUnlined ? '#475569' : '#93c5fd');
-                out += '<text x="' + lblX + '" y="' + lblY + '" fill="' + lblCol + '" font-size="9" font-weight="700" text-anchor="middle" pointer-events="none">' + blk.id + '</text>';
+                blockLabelQueue.push({ blk: blk, pts: basePts, col: lblCol, priority: blk.trackType === 'branch' ? 1 : 0 });
             }
             out += '</g><g class="tm-layer-nodes">';
 
@@ -215,8 +278,21 @@
                 var blade = this.getSwitchBladeSegment(sw, isVert);
                 var isRev = sw.position === 'REVERSE';
                 var bladeCol = isRev ? '#f59e0b' : '#7dd3fc';
-                var tagX = isVert ? (sp.x + 22) : sp.x;
-                var tagY = isVert ? (sp.y + 3) : (sp.y - 14);
+                var swText = sw.id + (sw.locked ? '*' : '');
+                placedBoxes.push({ x1: sp.x - 6, y1: sp.y - 6, x2: sp.x + 6, y2: sp.y + 6 });
+
+                var swCands = isVert ? [
+                    { x: sp.x + 22, y: sp.y + 3, anchor: 'middle', penalty: 0 },
+                    { x: sp.x - 22, y: sp.y + 3, anchor: 'middle', penalty: 15 },
+                    { x: sp.x + 14, y: sp.y - 14, anchor: 'start', penalty: 25 },
+                    { x: sp.x - 14, y: sp.y + 18, anchor: 'end', penalty: 30 }
+                ] : [
+                    { x: sp.x, y: sp.y - 14, anchor: 'middle', penalty: 0 },
+                    { x: sp.x, y: sp.y + 20, anchor: 'middle', penalty: 15 },
+                    { x: sp.x + 16, y: sp.y - 14, anchor: 'start', penalty: 25 },
+                    { x: sp.x - 16, y: sp.y + 20, anchor: 'end', penalty: 30 }
+                ];
+                var swPos = this.pickBestLabel(swCands, swText, 8.5, placedBoxes, trackSegs);
 
                 out += '<g class="tm-switch-btn" data-switch-id="' + sw.id + '" style="cursor:pointer;" pointer-events="all">';
                 out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="22" fill="rgba(0,0,0,0.001)"/>';
@@ -224,7 +300,7 @@
                     out += '  <line x1="' + blade.x1 + '" y1="' + blade.y1 + '" x2="' + blade.x2 + '" y2="' + blade.y2 + '" stroke="' + bladeCol + '" stroke-width="6" stroke-linecap="butt"/>';
                 }
                 out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="3.2" fill="#ffffff"/>';
-                out += '  <text x="' + tagX + '" y="' + tagY + '" fill="' + bladeCol + '" font-size="8.5" font-weight="700" text-anchor="middle">' + sw.id + (sw.locked ? '*' : '') + '</text>';
+                out += '  <text x="' + swPos.x.toFixed(1) + '" y="' + swPos.y.toFixed(1) + '" fill="' + bladeCol + '" font-size="8.5" font-weight="700" text-anchor="' + swPos.anchor + '" paint-order="stroke" stroke="#000000" stroke-width="2.5" stroke-linejoin="round">' + swText + '</text>';
                 out += '</g>';
             }
             out += '</g><g class="tm-layer-signals">';
@@ -242,6 +318,39 @@
                 var litCols = this.getLitLampColors(sig).slice(0, 4);
                 var pillW = Math.max(18, litCols.length * 10 + 6);
                 var pillH = 16;
+                var hasMat = !!(sig.matrix && sig.matrix.lit && sig.matrix.text);
+                var matExtra = hasMat ? 16 : 0;
+
+                placedBoxes.push({ x1: sx - pillW / 2 - 2, y1: sy - pillH / 2 - 2, x2: sx + pillW / 2 + matExtra + 2, y2: sy + pillH / 2 + 2 });
+                trackSegs.push({ x1: pos.x, y1: pos.y, x2: sx, y2: sy });
+
+                var sigCands = [];
+                if (Math.abs(ny) >= Math.abs(nx)) {
+                    if (ny < 0) {
+                        sigCands.push({ x: sx, y: sy - 12, anchor: 'middle', penalty: 0 });
+                        sigCands.push({ x: sx + pillW / 2 + matExtra + 5, y: sy + 3, anchor: 'start', penalty: 12 });
+                        sigCands.push({ x: sx - pillW / 2 - 5, y: sy + 3, anchor: 'end', penalty: 14 });
+                        sigCands.push({ x: sx, y: sy + 18, anchor: 'middle', penalty: 40 });
+                    } else {
+                        sigCands.push({ x: sx, y: sy + 18, anchor: 'middle', penalty: 0 });
+                        sigCands.push({ x: sx + pillW / 2 + matExtra + 5, y: sy + 3, anchor: 'start', penalty: 12 });
+                        sigCands.push({ x: sx - pillW / 2 - 5, y: sy + 3, anchor: 'end', penalty: 14 });
+                        sigCands.push({ x: sx, y: sy - 12, anchor: 'middle', penalty: 40 });
+                    }
+                } else {
+                    if (nx > 0) {
+                        sigCands.push({ x: sx + pillW / 2 + matExtra + 5, y: sy + 3, anchor: 'start', penalty: 0 });
+                        sigCands.push({ x: sx, y: sy - 12, anchor: 'middle', penalty: 12 });
+                        sigCands.push({ x: sx, y: sy + 18, anchor: 'middle', penalty: 14 });
+                        sigCands.push({ x: sx - pillW / 2 - 5, y: sy + 3, anchor: 'end', penalty: 40 });
+                    } else {
+                        sigCands.push({ x: sx - pillW / 2 - 5, y: sy + 3, anchor: 'end', penalty: 0 });
+                        sigCands.push({ x: sx, y: sy - 12, anchor: 'middle', penalty: 12 });
+                        sigCands.push({ x: sx, y: sy + 18, anchor: 'middle', penalty: 14 });
+                        sigCands.push({ x: sx + pillW / 2 + matExtra + 5, y: sy + 3, anchor: 'start', penalty: 40 });
+                    }
+                }
+                var sigPos = this.pickBestLabel(sigCands, sig.id, 9, placedBoxes, trackSegs);
 
                 out += '<g class="tm-signal-btn" data-signal-id="' + sig.id + '" style="cursor:pointer;">';
                 out += '  <line x1="' + pos.x + '" y1="' + pos.y + '" x2="' + sx + '" y2="' + sy + '" stroke="#475569" stroke-width="2"/>';
@@ -250,13 +359,45 @@
                     var lx = sx - ((litCols.length - 1) * 5) + lc * 10;
                     out += '  <circle cx="' + lx + '" cy="' + sy + '" r="3.6" fill="' + litCols[lc] + '"/>';
                 }
-                if (sig.matrix && sig.matrix.lit && sig.matrix.text) {
+                if (hasMat) {
                     out += '  <rect x="' + (sx + pillW / 2 + 2) + '" y="' + (sy - 7) + '" width="14" height="14" rx="2" fill="#0f172a" stroke="#e2e8f0" stroke-width="1"/>';
                     out += '  <text x="' + (sx + pillW / 2 + 9) + '" y="' + (sy + 3) + '" fill="#ffffff" font-size="8" font-weight="800" text-anchor="middle">' + sig.matrix.text.substring(0, 2) + '</text>';
                 }
-                out += '  <text x="' + sx + '" y="' + (sy - 12) + '" fill="' + (isAct ? '#93c5fd' : '#cbd5e1') + '" font-size="9" font-weight="700" text-anchor="middle">' + sig.id + '</text>';
+                out += '  <text x="' + sigPos.x.toFixed(1) + '" y="' + sigPos.y.toFixed(1) + '" fill="' + (isAct ? '#93c5fd' : '#cbd5e1') + '" font-size="9" font-weight="700" text-anchor="' + sigPos.anchor + '" paint-order="stroke" stroke="#000000" stroke-width="2.5" stroke-linejoin="round">' + sig.id + '</text>';
                 out += '</g>';
             }
+
+            out += '</g><g class="tm-layer-block-labels" pointer-events="none">';
+            blockLabelQueue.sort(function(a, b) { return a.priority - b.priority; });
+            for (var bl = 0; bl < blockLabelQueue.length; bl++) {
+                var item = blockLabelQueue[bl];
+                var tList = [0.45, 0.24, 0.66];
+                var blkCands = [];
+                for (var ti = 0; ti < tList.length; ti++) {
+                    var mp = this.evalBlockAt(item.pts, tList[ti]);
+                    var bux = Math.cos(mp.angle), buy = Math.sin(mp.angle);
+                    if (bux < 0) { bux = -bux; buy = -buy; }
+                    var basePen = ti * 18;
+                    if (Math.abs(buy) < 0.15) {
+                        if (isVert) {
+                            blkCands.push({ x: mp.x - 16, y: mp.y + 3, anchor: 'end', penalty: basePen });
+                            blkCands.push({ x: mp.x + 16, y: mp.y + 3, anchor: 'start', penalty: basePen + 12 });
+                        } else {
+                            blkCands.push({ x: mp.x, y: mp.y + 18, anchor: 'middle', penalty: basePen });
+                            blkCands.push({ x: mp.x, y: mp.y - 12, anchor: 'middle', penalty: basePen + 12 });
+                        }
+                    } else if (Math.abs(bux) < 0.2) {
+                        blkCands.push({ x: mp.x - 18, y: mp.y + 3, anchor: 'end', penalty: basePen });
+                        blkCands.push({ x: mp.x + 18, y: mp.y + 3, anchor: 'start', penalty: basePen + 12 });
+                    } else {
+                        blkCands.push({ x: mp.x + buy * 15, y: mp.y - bux * 15, anchor: (buy >= 0 ? 'start' : 'end'), penalty: basePen });
+                        blkCands.push({ x: mp.x - buy * 15, y: mp.y + bux * 15, anchor: (buy >= 0 ? 'end' : 'start'), penalty: basePen + 12 });
+                    }
+                }
+                var bPos = this.pickBestLabel(blkCands, item.blk.id, 9, placedBoxes, trackSegs);
+                out += '<text x="' + bPos.x.toFixed(1) + '" y="' + bPos.y.toFixed(1) + '" fill="' + item.col + '" font-size="9" font-weight="700" text-anchor="' + bPos.anchor + '" paint-order="stroke" stroke="#000000" stroke-width="2.5" stroke-linejoin="round">' + item.blk.id + '</text>';
+            }
+
             out += '</g><g class="tm-layer-trains">';
 
             for (var t = 0; t < NetworkState.trains.length; t++) {
@@ -271,22 +412,26 @@
 
                 var ux = Math.cos(tp.angle), uy = Math.sin(tp.angle);
                 if (ux < 0) { ux = -ux; uy = -uy; }
-                var lblX = 0, lblY = -14, lblAnchor = 'middle';
+                var halfBoxY = Math.abs(19 * uy) + Math.abs(9 * ux);
+                var halfBoxX = Math.abs(19 * ux) + Math.abs(9 * uy);
+                placedBoxes.push({ x1: tp.x - halfBoxX, y1: tp.y - halfBoxY, x2: tp.x + halfBoxX, y2: tp.y + halfBoxY });
+
+                var trCands = [];
                 if (Math.abs(uy) < 0.15) {
-                    var halfBoxY = Math.abs(19 * uy) + Math.abs(9 * ux);
-                    lblX = 0;
-                    lblY = -(halfBoxY + 5);
-                    lblAnchor = 'middle';
+                    trCands.push({ x: 0, y: -(halfBoxY + 5), anchor: 'middle', penalty: 0 });
+                    trCands.push({ x: 0, y: halfBoxY + 12, anchor: 'middle', penalty: 20 });
                 } else if (Math.abs(ux) < 0.2) {
-                    lblX = 15;
-                    lblY = 3;
-                    lblAnchor = 'start';
+                    trCands.push({ x: 15, y: 3, anchor: 'start', penalty: 0 });
+                    trCands.push({ x: -15, y: 3, anchor: 'end', penalty: 15 });
                 } else {
-                    var dist = 16;
-                    lblX = uy * dist;
-                    lblY = -ux * dist;
-                    lblAnchor = (uy >= 0) ? 'start' : 'end';
+                    trCands.push({ x: uy * 16, y: -ux * 16, anchor: (uy >= 0 ? 'start' : 'end'), penalty: 0 });
+                    trCands.push({ x: -uy * 16, y: ux * 16, anchor: (uy >= 0 ? 'end' : 'start'), penalty: 18 });
                 }
+                var globalTrCands = trCands.map(function(c) {
+                    return { x: tp.x + c.x, y: tp.y + c.y, anchor: c.anchor, penalty: c.penalty };
+                });
+                var chosenTr = this.pickBestLabel(globalTrCands, trLabel, 8.5, placedBoxes, null);
+                var lblX = chosenTr.x - tp.x, lblY = chosenTr.y - tp.y, lblAnchor = chosenTr.anchor;
 
                 out += '<g class="tm-train-btn" data-train-id="' + tr.id + '" transform="translate(' + tp.x + ',' + tp.y + ')" style="cursor:grab;">';
                 out += '  <g transform="rotate(' + deg.toFixed(1) + ')">';
