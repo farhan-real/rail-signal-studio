@@ -175,7 +175,7 @@
                             { id: 'MainHoldLed', type: 'led', label: 'Main Lined', colorKey: 'green', x: 140, y: 180 },
                             { id: 'LoopLed', type: 'led', label: 'Loop Lined', colorKey: 'yellow', x: 260, y: 180 }
                         ],
-                        interlockScript: '%% Individual Switch & Safety Interlocking\nmainloop {\n    if switch SW1 is NORMAL AND switch SW2 is NORMAL {\n        set MainHoldLed; unset LoopLed;\n        LOOP_ST.aspect DANGER;\n    } elif switch SW1 is REVERSE AND switch SW2 is REVERSE {\n        set LoopLed; unset MainHoldLed;\n        MAIN_ST.aspect DANGER;\n    } else {\n        unset MainHoldLed; unset LoopLed;\n        HOME_1.aspect DANGER; MAIN_ST.aspect DANGER; LOOP_ST.aspect DANGER;\n    }\n    if EmergencyStop is 1 {\n        HOME_1.aspect DANGER; MAIN_ST.aspect DANGER; LOOP_ST.aspect DANGER;\n    }\n}',
+                        interlockScript: '%% Individual Switch & Safety Interlocking\nmainloop {\n    if switch SW1 is NORMAL AND switch SW2 is NORMAL {\n        set MainHoldLed; unset LoopLed;\n        LOOP_ST.aspect DANGER;\n    } elif switch SW1 is REVERSE AND switch SW2 is REVERSE {\n        set LoopLed; unset MainHoldLed;\n        MAIN_ST.aspect DANGER;\n    } elif switch SW1 is NORMAL {\n        unset MainHoldLed; unset LoopLed;\n        LOOP_ST.aspect DANGER;\n    } else {\n        unset MainHoldLed; unset LoopLed;\n        MAIN_ST.aspect DANGER;\n    }\n    if EmergencyStop is 1 {\n        HOME_1.aspect DANGER; MAIN_ST.aspect DANGER; LOOP_ST.aspect DANGER;\n    }\n}',
                         windowLayout: [
                             { id: 'win_map', type: 'trackmap', title: 'Station VDU Map', x: 0, y: 0, w: 62, h: 46 },
                             { id: 'win_desk_g', type: 'controldesk', title: 'Station Control Desk', target: 'global', x: 0, y: 46, w: 32, h: 54 },
@@ -233,7 +233,7 @@
                             { id: 'W2', type: 'lever', label: 'Weiche W2', color: '#f0a316', states: ['GL 1', 'GL 2'], positions: 2, defaultValue: 0, x: 160, y: 20 },
                             { id: 'EmergencyStop', type: 'switch', label: 'Nothalt', states: ['FREI', 'HALT'], defaultValue: 0, x: 20, y: 180 }
                         ],
-                        interlockScript: '%% Stellwerk (Individual Weichen Interlock)\nmainloop {\n    if switch W1 is REVERSE { ASIG_N1.aspect DANGER; }\n    else { ASIG_N2.aspect DANGER; }\n    if switch W1 is NORMAL AND switch W2 is REVERSE { ESIG_A.aspect DANGER; }\n    if switch W1 is REVERSE AND switch W2 is NORMAL { ESIG_A.aspect DANGER; }\n    if EmergencyStop is 1 {\n        ESIG_A.aspect DANGER; ASIG_N1.aspect DANGER; ASIG_N2.aspect DANGER; BKSIG_4.aspect DANGER;\n    }\n}',
+                        interlockScript: '%% Stellwerk (Individual Weichen Interlock)\nmainloop {\n    if switch W1 is REVERSE { ASIG_N1.aspect DANGER; }\n    else { ASIG_N2.aspect DANGER; }\n    if EmergencyStop is 1 {\n        ESIG_A.aspect DANGER; ASIG_N1.aspect DANGER; ASIG_N2.aspect DANGER; BKSIG_4.aspect DANGER;\n    }\n}',
                         windowLayout: [
                             { id: 'win_map', type: 'trackmap', title: 'ESTW Track Map', x: 0, y: 0, w: 62, h: 48 },
                             { id: 'win_desk_g', type: 'controldesk', title: 'Stellwerk Desk', target: 'global', x: 0, y: 48, w: 30, h: 52 },
@@ -253,6 +253,25 @@
                     NetworkState.initTemplates();
                     NetworkState.registerTemplateFromPreset('abs_macls', 'ABS 4-Aspect Auto', Object.assign({}, window.PresetIndian, {
                         feathers: [], featherBase: { enabled: false }, controls: STD_CONTROLS, script: CASCADE_SCRIPT
+                    }));
+                    var autoDwarfScript = [
+                        'group ShuntClear { PROCEED_W1, PROCEED_W2 };',
+                        'aspect DANGER { unset ALL; set STOP_RED; set STOP_WHITE; train stop; train maxspeed 0; }',
+                        'aspect PROCEED { unset ALL; set ShuntClear; train move; train maxspeed 25; }',
+                        'mainloop {',
+                        '    if EmergencyStop is 1 { aspect DANGER; }',
+                        '    elif ModeLever is MANUAL {',
+                        '        if SignalLever is 0 { aspect DANGER; } else { aspect PROCEED; }',
+                        '    } elif block next occupied { aspect DANGER; }',
+                        '    else { aspect PROCEED; }',
+                        '}'
+                    ].join('\n');
+                    NetworkState.registerTemplateFromPreset('dwarf_auto', 'Shunt Dwarf (Auto)', Object.assign({}, window.PresetDwarf, {
+                        controls: [
+                            { id: 'ModeLever', type: 'lever', label: 'Auto / Man', color: '#2e68f8', states: ['AUTO', 'MANUAL'], positions: 2, defaultValue: 0, x: 20, y: 20 },
+                            { id: 'SignalLever', type: 'lever', label: 'Shunt', color: '#d92525', states: ['STOP', 'SHUNT'], positions: 2, defaultValue: 0, x: 160, y: 20 }
+                        ],
+                        script: autoDwarfScript
                     }));
                     return {
                         networkName: 'Grand Terminal Station',
@@ -279,9 +298,9 @@
                         ],
                         signals: [
                             NetworkState.createSignalFromTemplate({ id: 'TERM_IN', name: 'Terminal Home', templateId: 'indian', useTemplateCode: false, blockId: 'B_APP', direction: 1, pos: 0.85, controls: STD_CONTROLS, script: JUNCTION_HOME_SCRIPT }),
-                            NetworkState.createSignalFromTemplate({ id: 'SHUNT_T', name: 'Throat Shunt', templateId: 'dwarf', blockId: 'B_THROAT', direction: 1, pos: 0.78 }),
-                            NetworkState.createSignalFromTemplate({ id: 'P1_BUF', name: 'Plat 1 Stop', templateId: 'dwarf', blockId: 'P1', direction: 1, pos: 0.88 }),
-                            NetworkState.createSignalFromTemplate({ id: 'P2_BUF', name: 'Plat 2 Stop', templateId: 'dwarf', blockId: 'P2', direction: 1, pos: 0.88 })
+                            NetworkState.createSignalFromTemplate({ id: 'SHUNT_T', name: 'Throat Shunt', templateId: 'dwarf_auto', blockId: 'B_THROAT', direction: 1, pos: 0.78 }),
+                            NetworkState.createSignalFromTemplate({ id: 'P1_BUF', name: 'Plat 1 Stop', templateId: 'dwarf_auto', blockId: 'P1', direction: 1, pos: 0.88 }),
+                            NetworkState.createSignalFromTemplate({ id: 'P2_BUF', name: 'Plat 2 Stop', templateId: 'dwarf_auto', blockId: 'P2', direction: 1, pos: 0.88 })
                         ],
                         globalControls: [
                             { id: 'SW1', type: 'lever', label: 'SW1 Outer', color: '#f0a316', states: ['THROAT', 'PLAT 3'], positions: 2, defaultValue: 0, x: 20, y: 20 },
@@ -345,7 +364,7 @@
                             { id: 'SW2', type: 'lever', label: 'SW2 Dn Xover', color: '#f0a316', states: ['MAIN', 'CROSS'], positions: 2, defaultValue: 0, x: 160, y: 20 },
                             { id: 'EmergencyStop', type: 'switch', label: 'All Stop', states: ['RUN', 'STOP'], defaultValue: 0, x: 20, y: 180 }
                         ],
-                        interlockScript: '%% Individual Crossover Switch Protection\nmainloop {\n    if switch SW1 is REVERSE OR switch SW2 is REVERSE { DN_S.aspect DANGER; UP_S.aspect DANGER; }\n    if switch SW1 is REVERSE AND switch SW2 is NORMAL { UP_H.aspect DANGER; }\n    if switch SW2 is REVERSE AND switch SW1 is NORMAL { DN_H.aspect DANGER; }\n    if EmergencyStop is 1 { UP_H.aspect DANGER; UP_S.aspect DANGER; DN_H.aspect DANGER; DN_S.aspect DANGER; }\n}',
+                        interlockScript: '%% Individual Crossover Switch Protection\nmainloop {\n    if switch SW1 is REVERSE { UP_S.aspect DANGER; }\n    if switch SW2 is REVERSE { DN_S.aspect DANGER; }\n    if switch SW1 is REVERSE AND switch SW2 is NORMAL { UP_H.aspect DANGER; }\n    if switch SW2 is REVERSE AND switch SW1 is NORMAL { DN_H.aspect DANGER; }\n    if EmergencyStop is 1 { UP_H.aspect DANGER; UP_S.aspect DANGER; DN_H.aspect DANGER; DN_S.aspect DANGER; }\n}',
                         windowLayout: [
                             { id: 'win_map', type: 'trackmap', title: 'Crossover Map', x: 0, y: 0, w: 66, h: 50 },
                             { id: 'win_desk_g', type: 'controldesk', title: 'Block Post Desk', target: 'global', x: 0, y: 50, w: 32, h: 50 },

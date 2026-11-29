@@ -114,7 +114,9 @@
             }
             for (var f = 0; f < sig.feathers.length; f++) sig.lampStates[sig.feathers[f].id] = false;
             for (var c = 0; c < sig.controls.length; c++) {
-                sig.controlValues[sig.controls[c].id] = sig.controls[c].defaultValue !== undefined ? sig.controls[c].defaultValue : 0;
+                var ctrl = sig.controls[c];
+                if (ctrl.id === 'ModeLever') ctrl.defaultValue = 0;
+                sig.controlValues[ctrl.id] = ctrl.defaultValue !== undefined ? ctrl.defaultValue : 0;
             }
             return sig;
         },
@@ -281,7 +283,7 @@
             if (act && this.mode === 'network') this.saveGlobalStateToSignal(act);
             return {
                 version: 2,
-                schemaVersion: 5,
+                schemaVersion: 6,
                 mode: this.mode,
                 activeLayoutTemplate: this.activeLayoutTemplate,
                 networkName: this.networkName,
