@@ -426,12 +426,13 @@
                     trCands.push({ x: -15, y: 3, anchor: 'end', penalty: 15 });
                 } else {
                     trCands.push({ x: uy * 16, y: -ux * 16, anchor: (uy >= 0 ? 'start' : 'end'), penalty: 0 });
-                    trCands.push({ x: -uy * 16, y: ux * 16, anchor: (uy >= 0 ? 'end' : 'start'), penalty: 18 });
+                    trCands.push({ x: 0, y: -(halfBoxY + 6), anchor: 'middle', penalty: 12 });
+                    trCands.push({ x: -uy * 16, y: ux * 16, anchor: (uy >= 0 ? 'end' : 'start'), penalty: 22 });
                 }
                 var globalTrCands = trCands.map(function(c) {
                     return { x: tp.x + c.x, y: tp.y + c.y, anchor: c.anchor, penalty: c.penalty };
                 });
-                var chosenTr = this.pickBestLabel(globalTrCands, trLabel, 8.5, placedBoxes, null);
+                var chosenTr = this.pickBestLabel(globalTrCands, trLabel, 8.5, placedBoxes, trackSegs);
                 var lblX = chosenTr.x - tp.x, lblY = chosenTr.y - tp.y, lblAnchor = chosenTr.anchor;
 
                 out += '<g class="tm-train-btn" data-train-id="' + tr.id + '" transform="translate(' + tp.x + ',' + tp.y + ')" style="cursor:grab;">';

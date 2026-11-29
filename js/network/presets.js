@@ -445,7 +445,7 @@
                         mapOrientation: 'horizontal',
                         nodes: [
                             { id: 'U1', x: 60, y: 100 }, { id: 'U2', x: 300, y: 100 }, { id: 'U3', x: 560, y: 100 }, { id: 'U4', x: 760, y: 100 },
-                            { id: 'D1', x: 60, y: 185 }, { id: 'D2', x: 300, y: 185 }, { id: 'D3', x: 560, y: 185 }, { id: 'D4', x: 760, y: 185 }
+                            { id: 'D1', x: 60, y: 200 }, { id: 'D2', x: 210, y: 200 }, { id: 'D3', x: 410, y: 200 }, { id: 'D4', x: 760, y: 200 }
                         ],
                         blocks: [
                             { id: 'UP_1', name: 'Up West', fromNode: 'U1', toNode: 'U2', trackType: 'main' },

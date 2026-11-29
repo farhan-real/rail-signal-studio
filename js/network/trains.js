@@ -122,7 +122,10 @@
             var exitNode = dir === 1 ? blk.toNode : blk.fromNode;
             var sw = NetworkTopology.getSwitchAtNode(exitNode);
             if (sw) {
-                var swOff = dir === 1 ? 0.90 : 0.10;
+                var nFrom = NetworkTopology.getNode(blk.fromNode), nTo = NetworkTopology.getNode(blk.toNode);
+                var blkLen = (nFrom && nTo) ? Math.hypot(nTo.x - nFrom.x, nTo.y - nFrom.y) : 240;
+                var margin = Math.min(0.24, Math.max(0.10, 24 / Math.max(60, blkLen)));
+                var swOff = dir === 1 ? (1 - margin) : margin;
                 if ((dir === 1 && fromOffset < swOff - 0.02) || (dir === -1 && fromOffset > swOff + 0.02)) {
                     return { type: 'switch', sw: sw, offset: swOff };
                 }
