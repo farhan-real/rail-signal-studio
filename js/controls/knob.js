@@ -113,6 +113,11 @@
 
         bindEvents: function(container) {
             var self = this;
+            var deskEl = container && container.closest ? container.closest('.console-desk') : null;
+            var runInDesk = function(fn) {
+                if (deskEl && deskEl._withCtx) return deskEl._withCtx(fn);
+                return fn();
+            };
             var items = container.querySelectorAll('.knob-item');
             for (var i = 0; i < items.length; i++) {
                 (function(item) {
@@ -125,32 +130,36 @@
                     var downLabelIdx = null, downTickIdx = null;
 
                     var advanceNext = function() {
-                        var ctrl = SignalState.controls.filter(function(c) { return c.id === id; })[0];
-                        if (!ctrl) return;
-                        var states = self.getStates(ctrl);
-                        if (states.length <= 1) return;
-                        var cur = SignalState.getControlValue(id) || 0;
-                        SignalState.setControlValue(id, (cur + 1) % states.length);
+                        runInDesk(function() {
+                            var ctrl = SignalState.controls.filter(function(c) { return c.id === id; })[0];
+                            if (!ctrl) return;
+                            var states = self.getStates(ctrl);
+                            if (states.length <= 1) return;
+                            var cur = SignalState.getControlValue(id) || 0;
+                            SignalState.setControlValue(id, (cur + 1) % states.length);
+                        });
                     };
 
                     var selectAnglePosition = function(e) {
-                        var ctrl = SignalState.controls.filter(function(c) { return c.id === id; })[0];
-                        if (!ctrl) return;
-                        var states = self.getStates(ctrl);
-                        if (states.length <= 1) return;
-                        var cfg = self.getAngles(ctrl, states);
+                        runInDesk(function() {
+                            var ctrl = SignalState.controls.filter(function(c) { return c.id === id; })[0];
+                            if (!ctrl) return;
+                            var states = self.getStates(ctrl);
+                            if (states.length <= 1) return;
+                            var cfg = self.getAngles(ctrl, states);
 
-                        var rect = bezel.getBoundingClientRect();
-                        var bcx = rect.left + rect.width / 2;
-                        var bcy = rect.top + rect.height / 2;
-                        var dx = e.clientX - bcx;
-                        var dy = bcy - e.clientY;
+                            var rect = bezel.getBoundingClientRect();
+                            var bcx = rect.left + rect.width / 2;
+                            var bcy = rect.top + rect.height / 2;
+                            var dx = e.clientX - bcx;
+                            var dy = bcy - e.clientY;
 
-                        var angleDeg = Math.atan2(dx, dy) * 180 / Math.PI;
-                        var clamped = Math.max(cfg.minAngle, Math.min(cfg.maxAngle, angleDeg));
-                        var closestIdx = Math.round((clamped - cfg.minAngle) / cfg.stepAngle);
-                        closestIdx = Math.max(0, Math.min(states.length - 1, closestIdx));
-                        SignalState.setControlValue(id, closestIdx);
+                            var angleDeg = Math.atan2(dx, dy) * 180 / Math.PI;
+                            var clamped = Math.max(cfg.minAngle, Math.min(cfg.maxAngle, angleDeg));
+                            var closestIdx = Math.round((clamped - cfg.minAngle) / cfg.stepAngle);
+                            closestIdx = Math.max(0, Math.min(states.length - 1, closestIdx));
+                            SignalState.setControlValue(id, closestIdx);
+                        });
                     };
 
                     var onPointerDown = function(e) {
@@ -185,12 +194,12 @@
                         if (hasDragged) return;
 
                         if (downLabelIdx !== null && !isNaN(downLabelIdx)) {
-                            SignalState.setControlValue(id, downLabelIdx);
+                            runInDesk(function() { SignalState.setControlValue(id, downLabelIdx); });
                             return;
                         }
 
                         if (downTickIdx !== null && !isNaN(downTickIdx)) {
-                            SignalState.setControlValue(id, downTickIdx);
+                            runInDesk(function() { SignalState.setControlValue(id, downTickIdx); });
                             return;
                         }
 

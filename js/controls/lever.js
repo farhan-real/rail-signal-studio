@@ -44,6 +44,11 @@
         },
 
         bindEvents: function(container) {
+            var deskEl = container && container.closest ? container.closest('.console-desk') : null;
+            var runInDesk = function(fn) {
+                if (deskEl && deskEl._withCtx) return deskEl._withCtx(fn);
+                return fn();
+            };
             var items = container.querySelectorAll('.lever-item');
             for (var i = 0; i < items.length; i++) {
                 (function(item) {
@@ -55,32 +60,36 @@
                     var startX = 0, startY = 0;
 
                     var advanceNext = function() {
-                        var ctrl = SignalState.controls.filter(function(c) { return c.id === id; })[0];
-                        if (!ctrl) return;
-                        var positions = Math.max(2, (ctrl.states && ctrl.states.length) ? ctrl.states.length : (ctrl.positions || 2));
-                        var cur = SignalState.getControlValue(id) || 0;
-                        var nextVal = (cur + 1) % positions;
-                        SignalState.setControlValue(id, nextVal);
+                        runInDesk(function() {
+                            var ctrl = SignalState.controls.filter(function(c) { return c.id === id; })[0];
+                            if (!ctrl) return;
+                            var positions = Math.max(2, (ctrl.states && ctrl.states.length) ? ctrl.states.length : (ctrl.positions || 2));
+                            var cur = SignalState.getControlValue(id) || 0;
+                            var nextVal = (cur + 1) % positions;
+                            SignalState.setControlValue(id, nextVal);
+                        });
                     };
 
                     var selectNotchPosition = function(e) {
-                        var ctrl = SignalState.controls.filter(function(c) { return c.id === id; })[0];
-                        if (!ctrl) return;
-                        var positions = Math.max(2, (ctrl.states && ctrl.states.length) ? ctrl.states.length : (ctrl.positions || 2));
-                        var minAngle = -22, maxAngle = 22;
-                        var stepAngle = (maxAngle - minAngle) / (positions - 1);
+                        runInDesk(function() {
+                            var ctrl = SignalState.controls.filter(function(c) { return c.id === id; })[0];
+                            if (!ctrl) return;
+                            var positions = Math.max(2, (ctrl.states && ctrl.states.length) ? ctrl.states.length : (ctrl.positions || 2));
+                            var minAngle = -22, maxAngle = 22;
+                            var stepAngle = (maxAngle - minAngle) / (positions - 1);
 
-                        var rect = frame.getBoundingClientRect();
-                        var pivotX = rect.left + rect.width / 2;
-                        var pivotY = rect.top + 78;
-                        var dx = e.clientX - pivotX;
-                        var dy = pivotY - e.clientY;
+                            var rect = frame.getBoundingClientRect();
+                            var pivotX = rect.left + rect.width / 2;
+                            var pivotY = rect.top + 78;
+                            var dx = e.clientX - pivotX;
+                            var dy = pivotY - e.clientY;
 
-                        var angleDeg = Math.atan2(dx, dy) * 180 / Math.PI;
-                        var clamped = Math.max(minAngle, Math.min(maxAngle, angleDeg));
-                        var closest = Math.round((clamped - minAngle) / stepAngle);
-                        closest = Math.max(0, Math.min(positions - 1, closest));
-                        SignalState.setControlValue(id, closest);
+                            var angleDeg = Math.atan2(dx, dy) * 180 / Math.PI;
+                            var clamped = Math.max(minAngle, Math.min(maxAngle, angleDeg));
+                            var closest = Math.round((clamped - minAngle) / stepAngle);
+                            closest = Math.max(0, Math.min(positions - 1, closest));
+                            SignalState.setControlValue(id, closest);
+                        });
                     };
 
                     var onPointerDown = function(e) {
@@ -107,7 +116,7 @@
 
                         if (e.target.closest('.lever-notch')) {
                             var pVal = parseInt(e.target.closest('.lever-notch').getAttribute('data-pos-val'), 10);
-                            if (!isNaN(pVal)) { SignalState.setControlValue(id, pVal); return; }
+                            if (!isNaN(pVal)) { runInDesk(function() { SignalState.setControlValue(id, pVal); }); return; }
                         }
                         if (e.target.closest('.lever-meta')) { advanceNext(); return; }
 

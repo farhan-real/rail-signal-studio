@@ -49,6 +49,11 @@
         },
 
         bindEvents: function(container) {
+            var deskEl = container && container.closest ? container.closest('.console-desk') : null;
+            var runInDesk = function(fn) {
+                if (deskEl && deskEl._withCtx) return deskEl._withCtx(fn);
+                return fn();
+            };
             var buttons = container.querySelectorAll('.button-item');
             for (var i = 0; i < buttons.length; i++) {
                 (function(btn) {
@@ -61,16 +66,24 @@
                     if (ctrl.isToggle) {
                         bezel.addEventListener('click', function(e) {
                             e.stopPropagation();
-                            var cur = SignalState.getControlValue(id) || 0;
-                            SignalState.setControlValue(id, cur === 1 ? 0 : 1);
+                            runInDesk(function() {
+                                var cur = SignalState.getControlValue(id) || 0;
+                                SignalState.setControlValue(id, cur === 1 ? 0 : 1);
+                            });
                         });
                     } else {
+                        var isHeld = false;
                         bezel.addEventListener('pointerdown', function(e) {
                             e.stopPropagation();
-                            SignalState.setControlValue(id, 1);
+                            isHeld = true;
+                            runInDesk(function() { SignalState.setControlValue(id, 1); });
                         });
                         window.addEventListener('pointerup', function() {
-                            if (SignalState.getControlValue(id) === 1) SignalState.setControlValue(id, 0);
+                            if (!isHeld) return;
+                            isHeld = false;
+                            runInDesk(function() {
+                                if (SignalState.getControlValue(id) === 1) SignalState.setControlValue(id, 0);
+                            });
                         });
                     }
                 })(buttons[i]);
@@ -84,8 +97,10 @@
                     if (plate) {
                         plate.addEventListener('click', function(e) {
                             e.stopPropagation();
-                            var cur = SignalState.getControlValue(id) || 0;
-                            SignalState.setControlValue(id, cur === 1 ? 0 : 1);
+                            runInDesk(function() {
+                                var cur = SignalState.getControlValue(id) || 0;
+                                SignalState.setControlValue(id, cur === 1 ? 0 : 1);
+                            });
                         });
                     }
                 })(switches[j]);

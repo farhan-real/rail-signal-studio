@@ -207,9 +207,14 @@
             var withCtx = function(fn) {
                 var ctx = getCtx();
                 if (!ctx) return;
+                var prevTarget = SignalState.__deskTarget;
                 if (!ctx.isGlobal) {
                     SignalState.__deskTarget = ctx.sig.id;
-                    return NetworkState.withSignalContext(ctx.sig, fn);
+                    try {
+                        return NetworkState.withSignalContext(ctx.sig, fn);
+                    } finally {
+                        SignalState.__deskTarget = prevTarget;
+                    }
                 }
                 SignalState.__deskTarget = 'global';
                 var bk = { c: SignalState.controls, v: SignalState.controlValues, l: SignalState.lampStates, t: SignalState.texts };
@@ -219,6 +224,7 @@
                 SignalState.texts = ctx.texts;
                 try { return fn(); } finally {
                     SignalState.controls = bk.c; SignalState.controlValues = bk.v; SignalState.lampStates = bk.l; SignalState.texts = bk.t;
+                    SignalState.__deskTarget = prevTarget;
                 }
             };
 
