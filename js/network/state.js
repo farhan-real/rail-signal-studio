@@ -38,7 +38,60 @@
         globalLampStates: {},
         activeSignalId: null,
         windowLayout: [],
+        workspaces: [],
+        activeWorkspaceId: 'ws_1',
         eventLog: [],
+
+        getDefaultWorkspaces: function(opsLayout) {
+            var ops = (opsLayout && opsLayout.length) ? deepClone(opsLayout) : [
+                { id: 'win_map', type: 'trackmap', title: 'Track Layout Map', x: 0, y: 0, w: 64, h: 56 },
+                { id: 'win_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 64, y: 0, w: 36, h: 56 },
+                { id: 'win_desk_g', type: 'controldesk', title: 'Global Interlock Desk', target: 'global', x: 0, y: 56, w: 38, h: 44 },
+                { id: 'win_desk_a', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 38, y: 56, w: 62, h: 44 }
+            ];
+            return [
+                { id: 'ws_1', name: 'Ops', windows: ops },
+                {
+                    id: 'ws_2',
+                    name: 'Net',
+                    windows: [
+                        { id: 'win_net_map', type: 'trackmap', title: 'Track Layout Map', x: 0, y: 0, w: 56, h: 100 },
+                        { id: 'win_net_mgr', type: 'networkmanager', title: 'Network & Signals', x: 56, y: 0, w: 44, h: 100 }
+                    ]
+                },
+                {
+                    id: 'ws_3',
+                    name: 'Code',
+                    windows: [
+                        { id: 'win_code_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 30, h: 56 },
+                        { id: 'win_code_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 30, h: 44 },
+                        { id: 'win_code_ed', type: 'scripteditor', title: 'Signal Script Editor', x: 30, y: 0, w: 40, h: 100 },
+                        { id: 'win_code_int', type: 'interlockeditor', title: 'Interlock Script Editor', x: 70, y: 0, w: 30, h: 100 }
+                    ]
+                },
+                {
+                    id: 'ws_4',
+                    name: 'Build',
+                    windows: [
+                        { id: 'win_bld_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 36, h: 56 },
+                        { id: 'win_bld_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 36, h: 44 },
+                        { id: 'win_bld_cr', type: 'creator', title: 'Signal Creator', x: 36, y: 0, w: 64, h: 100 }
+                    ]
+                }
+            ];
+        },
+
+        getActiveWorkspace: function() {
+            if (!this.workspaces || !this.workspaces.length) {
+                this.workspaces = this.getDefaultWorkspaces(this.windowLayout);
+                this.activeWorkspaceId = this.workspaces[0].id;
+            }
+            for (var i = 0; i < this.workspaces.length; i++) {
+                if (this.workspaces[i].id === this.activeWorkspaceId) return this.workspaces[i];
+            }
+            this.activeWorkspaceId = this.workspaces[0].id;
+            return this.workspaces[0];
+        },
 
         initTemplates: function() {
             if (Object.keys(this.templates).length > 0) return;
@@ -268,6 +321,15 @@
                 }
             }
             this.windowLayout = deepClone(data.windowLayout || []);
+            if (data.workspaces && data.workspaces.length > 0) {
+                this.workspaces = deepClone(data.workspaces);
+                this.activeWorkspaceId = data.activeWorkspaceId || this.workspaces[0].id;
+            } else {
+                this.workspaces = this.getDefaultWorkspaces(this.windowLayout);
+                this.activeWorkspaceId = this.workspaces[0].id;
+            }
+            var actWs = this.getActiveWorkspace();
+            this.windowLayout = deepClone(actWs.windows || []);
             this.autoRunTrains = !!data.autoRunTrains;
             this.respectSignals = data.respectSignals !== undefined ? !!data.respectSignals : true;
             this.activeSignalId = data.activeSignalId || (this.signals[0] ? this.signals[0].id : null);
@@ -302,6 +364,8 @@
                 globalTexts: deepClone(this.globalTexts),
                 globalControlValues: deepClone(this.globalControlValues),
                 windowLayout: deepClone(this.windowLayout),
+                workspaces: deepClone(this.workspaces),
+                activeWorkspaceId: this.activeWorkspaceId,
                 activeSignalId: this.activeSignalId
             };
         }

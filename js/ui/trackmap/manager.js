@@ -147,7 +147,7 @@
                 body.querySelectorAll('.nm-edit-sig').forEach(function(b) {
                     b.onclick = function() {
                         NetworkState.setActiveSignal(this.getAttribute('data-id'));
-                        WindowManager.openWindow({ type: 'scripteditor', title: 'Signal Script Editor', x: 30, y: 10, w: 48, h: 66 });
+                        WindowManager.focusOrOpenType('scripteditor', { type: 'scripteditor', title: 'Signal Script Editor', x: 30, y: 10, w: 48, h: 66 });
                     };
                 });
                 body.querySelectorAll('.nm-save-tpl').forEach(function(b) {

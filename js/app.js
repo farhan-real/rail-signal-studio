@@ -72,15 +72,16 @@
                         NetworkPresets.applyLayoutTemplate('abs_corridor');
                     }
                 }
+                if (!NetworkState.activeLayoutTemplate || NetworkState.activeLayoutTemplate === 'simple_signal') {
+                    NetworkState.activeLayoutTemplate = 'active';
+                }
                 NetworkRuntime.compileAll();
-                WindowManager.loadLayout(NetworkState.windowLayout);
+                WindowManager.loadWorkspace(NetworkState.activeWorkspaceId);
                 this.syncLayoutBadge();
             } else {
                 SignalStorage.saveNetworkDraft();
                 NetworkRuntime.stopClock();
                 WindowManager.clear();
-                var laySel = document.getElementById('layoutSelector');
-                if (laySel) laySel.value = 'simple_signal';
                 var sigDraft = SignalStorage.loadDraft();
                 if (sigDraft) SignalState.load(sigDraft);
                 this.updateHeaderTitle(SignalState.name || 'Signal');
@@ -125,6 +126,8 @@
                         winDrop.classList.remove('open');
                         var act = this.getAttribute('data-wm-action');
                         if (act === 'autotile') { WindowManager.autoTile(); return; }
+                        if (act === 'addws') { WindowManager.addWorkspace(); return; }
+                        if (act === 'delws') { WindowManager.removeWorkspace(); return; }
                         var tp = this.getAttribute('data-wm-add');
                         if (tp) WindowManager.openWindow({ type: tp, title: this.textContent.replace('+ ', ''), target: tp === 'controldesk' ? 'global' : 'active' });
                     });

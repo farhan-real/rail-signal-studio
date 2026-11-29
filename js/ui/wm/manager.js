@@ -20,6 +20,113 @@
                     self.closePopover();
                 }
             });
+            window.addEventListener('keydown', function(e) {
+                if (!window.NetworkState || NetworkState.mode !== 'network') return;
+                if (e.altKey && !e.ctrlKey && !e.metaKey && e.key >= '1' && e.key <= '9') {
+                    var idx = parseInt(e.key, 10) - 1;
+                    if (NetworkState.workspaces && NetworkState.workspaces[idx]) {
+                        e.preventDefault();
+                        self.switchWorkspace(NetworkState.workspaces[idx].id);
+                    }
+                }
+            });
+        },
+
+        renderWorkspaceBar: function() {
+            var bar = document.getElementById('workspaceBar');
+            if (!bar || !window.NetworkState) return;
+            var wsList = NetworkState.workspaces || [];
+            if (wsList.length === 0) {
+                NetworkState.getActiveWorkspace();
+                wsList = NetworkState.workspaces;
+            }
+            var self = this;
+            bar.innerHTML = '';
+            for (var i = 0; i < wsList.length; i++) {
+                (function(ws, idx) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'ws-pill-btn' + (ws.id === NetworkState.activeWorkspaceId ? ' active' : '');
+                    b.textContent = (idx + 1) + ' Â· ' + ws.name;
+                    b.title = 'Workspace ' + (idx + 1) + ': ' + ws.name + ' (Alt+' + (idx + 1) + ')';
+                    b.addEventListener('click', function() {
+                        self.switchWorkspace(ws.id);
+                    });
+                    bar.appendChild(b);
+                })(wsList[i], i);
+            }
+            var addB = document.createElement('button');
+            addB.type = 'button';
+            addB.className = 'ws-add-btn';
+            addB.textContent = '+';
+            addB.title = 'Add Workspace';
+            addB.addEventListener('click', function() { self.addWorkspace(); });
+            bar.appendChild(addB);
+        },
+
+        loadWorkspace: function(wsId) {
+            if (!window.NetworkState) return;
+            if (wsId) NetworkState.activeWorkspaceId = wsId;
+            var ws = NetworkState.getActiveWorkspace();
+            NetworkState.activeWorkspaceId = ws.id;
+            this.loadLayout(ws.windows);
+            this.renderWorkspaceBar();
+        },
+
+        switchWorkspace: function(wsId) {
+            if (!window.NetworkState || NetworkState.activeWorkspaceId === wsId) return;
+            this.syncLayoutState();
+            this.loadWorkspace(wsId);
+            SignalEvents.emit('state:persist');
+        },
+
+        addWorkspace: function(customName) {
+            if (!window.NetworkState) return;
+            this.syncLayoutState();
+            var num = (NetworkState.workspaces ? NetworkState.workspaces.length : 0) + 1;
+            var nm = customName || prompt('New workspace name:', 'WS ' + num);
+            if (nm === null) return;
+            nm = nm.trim() || ('WS ' + num);
+            var ws = {
+                id: 'ws_' + Date.now(),
+                name: nm,
+                windows: [
+                    { id: 'win_map_' + Date.now(), type: 'trackmap', title: 'Track Layout Map', x: 0, y: 0, w: 100, h: 100 }
+                ]
+            };
+            NetworkState.workspaces.push(ws);
+            this.loadWorkspace(ws.id);
+            SignalEvents.emit('state:persist');
+        },
+
+        removeWorkspace: function(wsId) {
+            if (!window.NetworkState || !NetworkState.workspaces || NetworkState.workspaces.length <= 1) return;
+            var targetId = wsId || NetworkState.activeWorkspaceId;
+            NetworkState.workspaces = NetworkState.workspaces.filter(function(w) { return w.id !== targetId; });
+            var next = NetworkState.workspaces[0];
+            this.loadWorkspace(next.id);
+            SignalEvents.emit('state:persist');
+        },
+
+        focusOrOpenType: function(type, fallbackSpec) {
+            for (var i = 0; i < this.windows.length; i++) {
+                if (this.windows[i].type === type) {
+                    this.focusWindow(this.windows[i]);
+                    return;
+                }
+            }
+            if (window.NetworkState && NetworkState.workspaces) {
+                for (var w = 0; w < NetworkState.workspaces.length; w++) {
+                    var ws = NetworkState.workspaces[w];
+                    for (var k = 0; k < (ws.windows || []).length; k++) {
+                        if (ws.windows[k].type === type) {
+                            this.switchWorkspace(ws.id);
+                            return;
+                        }
+                    }
+                }
+            }
+            this.openWindow(fallbackSpec);
         },
 
         clear: function() {
@@ -424,13 +531,16 @@
 
         syncLayoutState: function() {
             if (!window.NetworkState) return;
-            NetworkState.windowLayout = this.windows.map(function(w) {
+            var mapped = this.windows.map(function(w) {
                 return {
                     id: w.id, type: w.type, title: w.title, target: w.target,
                     x: Math.round(w.xPct * 10) / 10, y: Math.round(w.yPct * 10) / 10,
                     w: Math.round(w.wPct * 10) / 10, h: Math.round(w.hPct * 10) / 10
                 };
             });
+            NetworkState.windowLayout = mapped;
+            var actWs = NetworkState.getActiveWorkspace();
+            if (actWs) actWs.windows = JSON.parse(JSON.stringify(mapped));
             SignalEvents.emit('state:persist');
         }
     };

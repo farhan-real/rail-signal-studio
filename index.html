@@ -25,7 +25,8 @@
                     <button id="btnModeSignal" class="mode-btn active" title="Classic Single Signal Mode">Signal</button>
                     <button id="btnModeNetwork" class="mode-btn" title="Multi-Signal Interlocking Network">Network</button>
                 </div>
-                <select id="layoutSelector" class="header-select" title="Network Layouts">
+                <div id="workspaceBar" class="ws-switcher header-network-only" title="Switch Workspace (Alt+1..9)"></div>
+                <select id="layoutSelector" class="header-select header-network-only" title="Network Layouts">
                     <option value="active">Layout: Active (Autosaved)</option>
                     <option value="abs_corridor">Layout: ABS 4-Block Corridor</option>
                     <option value="station_junction">Layout: Station Junction &amp; Loop</option>
@@ -33,7 +34,6 @@
                     <option value="terminal_station">Layout: Terminal Station (3 Platforms)</option>
                     <option value="double_crossover">Layout: Double-Track Crossover</option>
                     <option value="vertical_metro">Layout: Vertical Metro Corridor</option>
-                    <option value="simple_signal">Layout: Classic Signal Mode</option>
                 </select>
                 <div class="wm-dropdown-wrap header-network-only">
                     <button id="btnWindowMenu" class="header-btn btn-primary" title="Open or Tile Windows">+ Window</button>
@@ -46,10 +46,12 @@
                         <button class="wm-dropdown-item" data-wm-add="interlockeditor">+ Interlock Script Editor</button>
                         <button class="wm-dropdown-item" data-wm-add="networkmanager">+ Network &amp; Presets</button>
                         <button class="wm-dropdown-item" data-wm-action="autotile">Auto-Tile All Windows</button>
+                        <button class="wm-dropdown-item" data-wm-action="addws">+ New Workspace</button>
+                        <button class="wm-dropdown-item" data-wm-action="delws">Close Current Workspace</button>
                     </div>
                 </div>
                 <button id="btnNewSignal" class="header-btn btn-primary header-signal-only" title="Create New Signal">+ New</button>
-                <select id="presetSelector" class="header-select" title="Load Preset">
+                <select id="presetSelector" class="header-select header-signal-only" title="Load Preset">
                     <option value="">Presets...</option>
                     <optgroup label="Signals">
                         <option value="indian">Indian MACLS + Feathers + Shunt</option>
