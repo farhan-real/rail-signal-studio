@@ -470,6 +470,14 @@
                 var sig = NetworkState.signals[i];
                 var sRt = this.signalRts[sig.id];
                 if (sRt && sRt.ast) this.runAst(sRt, sig, now);
+                if (!NetworkTopology.isSignalPathConnected(sig.id)) {
+                    var dName = (sRt && sRt.ast && sRt.ast.aspects.DANGER) ? 'DANGER' : ((sRt && sRt.ast && sRt.ast.aspects.STOP) ? 'STOP' : null);
+                    if (dName && sig.currentAspect !== dName) {
+                        this.setSignalAspect(sig, dName);
+                    } else if (!dName) {
+                        sig.trainCommand = { action: 'STOP', maxSpeed: 0 };
+                    }
+                }
                 this.processSignalBlinks(sig, sRt, now);
             }
 

@@ -157,6 +157,22 @@
             return this.getSwitchAtNode(exitNode);
         },
 
+        isSignalPathConnected: function(sigId) {
+            var sig = NetworkState.getSignal(sigId);
+            if (!sig || !sig.blockId) return false;
+            var blk = this.getBlock(sig.blockId);
+            if (!blk) return false;
+            var same = this.getSignalsOnBlock(blk.id, sig.direction);
+            for (var i = 0; i < same.length; i++) {
+                if (sig.direction === 1 && same[i].pos > sig.pos) return true;
+                if (sig.direction === -1 && same[i].pos < sig.pos) return true;
+            }
+            var exitNode = sig.direction === 1 ? blk.toNode : blk.fromNode;
+            var sw = this.getSwitchAtNode(exitNode);
+            if (!sw) return true;
+            return this.getNextBlockFromNode(exitNode, blk.id) !== null;
+        },
+
         setSwitch: function(swId, pos) {
             var sw = this.getSwitch(swId);
             if (!sw) return false;
@@ -167,6 +183,15 @@
                 return false;
             }
             sw.position = nextPos;
+            if (window.NetworkState && NetworkState.globalControls) {
+                for (var i = 0; i < NetworkState.globalControls.length; i++) {
+                    var gc = NetworkState.globalControls[i];
+                    if (gc.id.toUpperCase() === sw.id.toUpperCase()) {
+                        NetworkState.globalControlValues[gc.id] = (nextPos === 'REVERSE' ? 1 : 0);
+                        SignalEvents.emit('network:globalControlChanged', { id: gc.id, value: NetworkState.globalControlValues[gc.id] });
+                    }
+                }
+            }
             NetworkState.log('Switch ' + sw.id + ' set to ' + nextPos);
             SignalEvents.emit('network:map:updated');
             return true;

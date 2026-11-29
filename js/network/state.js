@@ -210,6 +210,13 @@
 
         setGlobalControlValue: function(id, val) {
             this.globalControlValues[id] = val;
+            if (window.NetworkTopology) {
+                var sw = NetworkTopology.getSwitch(id);
+                if (sw) {
+                    var wantPos = (val === 1 || String(val).toUpperCase() === 'REVERSE') ? 'REVERSE' : 'NORMAL';
+                    if (sw.position !== wantPos) NetworkTopology.setSwitch(sw.id, wantPos);
+                }
+            }
             SignalEvents.emit('network:globalControlChanged', { id: id, value: val });
         },
 
@@ -274,6 +281,7 @@
             if (act && this.mode === 'network') this.saveGlobalStateToSignal(act);
             return {
                 version: 2,
+                schemaVersion: 3,
                 mode: this.mode,
                 activeLayoutTemplate: this.activeLayoutTemplate,
                 networkName: this.networkName,

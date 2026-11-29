@@ -221,8 +221,8 @@
                 var tagX = isVert ? (sp.x + 22) : sp.x;
                 var tagY = isVert ? (sp.y + 3) : (sp.y - 14);
 
-                out += '<g class="tm-switch-btn" data-switch-id="' + sw.id + '" style="cursor:pointer;">';
-                out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="16" fill="transparent"/>';
+                out += '<g class="tm-switch-btn" data-switch-id="' + sw.id + '" style="cursor:pointer;" pointer-events="all">';
+                out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="22" fill="rgba(0,0,0,0.001)"/>';
                 if (blade) {
                     out += '  <line x1="' + blade.x1 + '" y1="' + blade.y1 + '" x2="' + blade.x2 + '" y2="' + blade.y2 + '" stroke="' + bladeCol + '" stroke-width="6" stroke-linecap="butt"/>';
                 }

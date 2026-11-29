@@ -247,10 +247,12 @@
                 });
             };
 
-            desk.addEventListener('pointerdown', function() {
+            var syncDeskTarget = function() {
                 var ctx = getCtx();
                 SignalState.__deskTarget = ctx ? (ctx.isGlobal ? 'global' : ctx.sig.id) : null;
-            }, true);
+            };
+            desk.addEventListener('pointerdown', syncDeskTarget, true);
+            desk.addEventListener('click', syncDeskTarget, true);
 
             var addBtns = win.bodyEl.querySelectorAll('.wm-add-c');
             for (var b = 0; b < addBtns.length; b++) {
