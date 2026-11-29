@@ -352,252 +352,264 @@ body.mode-network #wmDesktop { display: block !important; }
     }
 }
 
-/* Material Expressive Buttons, Connected Groups & Custom Select Popups */
-.tool-btn, .console-btn {
-    height: 29px;
-    padding: 0 12px;
-    font-size: 11.5px;
-}
-.header-btn:hover,
-.tool-btn:hover,
-.console-btn:hover {
-    border-radius: 14px;
-}
-.header-btn:active,
-.tool-btn:active,
-.console-btn:active,
-.btn-primary:active,
-.tm-tool-btn:active,
-.tab-btn:active,
-.wm-dropdown-item:active,
-.m3-select-option:active {
-    border-radius: 9px;
-    transform: scale(0.95);
-}
-.header-tool-btn:hover {
-    border-radius: 9999px;
-    background: #1e2d45;
-}
-.header-tool-btn:active {
-    border-radius: 9px;
-    transform: scale(0.92);
-}
-.header-select:hover {
-    background-color: #2f3646;
-    border-color: rgba(168, 199, 250, 0.35);
-}
-.header-select.is-menu-open,
-.header-select:focus {
-    background-color: #1e2d45;
-    border-color: #a8c7fa;
-    color: #ffffff;
-}
-.header-select.is-menu-open {
-    border-radius: 14px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a8c7fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'%3E%3C/polyline%3E%3C/svg%3E");
-}
-.form-select.is-menu-open {
-    border-color: #a8c7fa;
-    background-color: #161b26;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a8c7fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'%3E%3C/polyline%3E%3C/svg%3E");
-}
-.wm-target-select.is-menu-open {
-    background-color: #283c5e;
-    border-color: #a8c7fa;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23a8c7fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'%3E%3C/polyline%3E%3C/svg%3E");
-}
-
-/* Custom Material Expressive Floating Select Menu */
-.m3-select-menu {
-    position: fixed;
-    z-index: 3000;
-    background: rgba(24, 27, 35, 0.90);
-    backdrop-filter: blur(24px) saturate(175%);
-    -webkit-backdrop-filter: blur(24px) saturate(175%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.78);
-    border-radius: 18px;
-    padding: 6px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    opacity: 0;
-    transform: translateY(-6px) scale(0.96);
-    transform-origin: top center;
-    transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15);
-}
-.m3-select-menu.is-above {
-    transform: translateY(6px) scale(0.96);
-    transform-origin: bottom center;
-}
-.m3-select-menu.is-open {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-}
-.m3-select-group-label {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: #a8c7fa;
-    padding: 8px 12px 4px 12px;
-    user-select: none;
-}
-.m3-select-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    border: none;
-    color: #e4e8f0;
-    font-family: var(--font-stack);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 8px 12px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: background 0.12s, color 0.12s, border-radius 0.14s var(--spring), transform 0.1s var(--spring);
-}
-.m3-select-option:hover,
-.m3-select-option.is-focused {
-    background: rgba(255, 255, 255, 0.09);
-    color: #ffffff;
-}
-.m3-select-option.is-selected {
-    background: #1e2d45;
-    color: #a8c7fa;
-    font-weight: 700;
-}
-.m3-select-option.is-selected:hover {
-    background: #273c5c;
-}
-.m3-select-option.is-disabled {
-    opacity: 0.45;
-    cursor: default;
-}
-.m3-select-option-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.m3-select-check {
-    font-size: 11px;
-    font-weight: 800;
-    color: #a8c7fa;
-    flex-shrink: 0;
-}
-
-/* Expressive Tonal Action Buttons */
-#btnQuickSave {
-    background: #143622;
-    color: #7ee29b;
-}
-#btnQuickSave:hover {
-    background: #1c4a2f;
-}
-#btnOpenLibrary {
-    background: #332510;
-    color: #f6c478;
-}
-#btnOpenLibrary:hover {
-    background: #473417;
-}
-#btnExport, #btnTriggerImport {
-    background: #222733;
-    color: #c5cfe0;
-}
-#btnExport:hover, #btnTriggerImport:hover {
-    background: #2e3546;
-    color: #ffffff;
-}
-#btnCompileScript {
-    height: 29px;
-    padding: 0 14px;
-    background: #7ee29b;
-    color: #052610;
-    font-weight: 700;
-}
-#btnCompileScript:hover {
-    background: #9beab2;
-}
-#btnAddSection {
-    background: #2b2342;
-    color: #d0bcff;
-}
-#btnAddSection:hover {
-    background: #3b305c;
-}
-#btnQuickRed {
-    background: #451b1e;
-    color: #f2b8b5 !important;
-}
-#btnQuickYellow {
-    background: #332510;
-    color: #f6c478 !important;
-}
-#btnQuickGreen {
-    background: #143622;
-    color: #7ee29b !important;
-}
-
-/* Desk Control Add Chips with Tonal Dots */
-.console-actions .console-btn::before,
-.wm-desk-toolbar .console-btn::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: #a8c7fa;
-    flex-shrink: 0;
-}
-#btnAddLever::before, [data-ctype="lever"]::before { background: #f2b8b5; }
-#btnAddKnob::before, [data-ctype="knob"]::before { background: #f6c478; }
-#btnAddButton::before, [data-ctype="button"]::before { background: #a8c7fa; }
-#btnAddSwitch::before, [data-ctype="switch"]::before { background: #7ee29b; }
-#btnAddLed::before, [data-ctype="led"]::before { background: #d0bcff; }
-#btnAddText::before, [data-ctype="text"]::before { background: #9aa3b2; }
-
-/* Connected Pill Button Group in Viewport Toolbar */
-.viewport-toolbar .tool-btn {
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: none;
-}
-.viewport-toolbar .tool-btn:first-child { border-radius: 9999px 7px 7px 9999px; }
-.viewport-toolbar .tool-btn:last-child { border-radius: 7px 9999px 9999px 7px; }
-.viewport-toolbar .tool-btn:hover { background: rgba(168, 199, 250, 0.18); color: #a8c7fa; }
-
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.16);
-    border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.28);
+/* Material Expressive Buttons, Connected Groups & Custom Select Popups */
+.tool-btn, .console-btn {
+    height: 29px;
+    padding: 0 12px;
+    font-size: 11.5px;
+}
+.header-btn:hover,
+.tool-btn:hover,
+.console-btn:hover {
+    border-radius: 14px;
+}
+.header-btn:active,
+.tool-btn:active,
+.console-btn:active,
+.btn-primary:active,
+.tm-tool-btn:active,
+.tab-btn:active,
+.wm-dropdown-item:active,
+.m3-select-option:active {
+    border-radius: 9px;
+    transform: scale(0.95);
+}
+.header-tool-btn:hover {
+    border-radius: 9999px;
+    background: #1e2d45;
+}
+.header-tool-btn:active {
+    border-radius: 9px;
+    transform: scale(0.92);
+}
+.header-select:hover {
+    background-color: #2f3646;
+    border-color: rgba(168, 199, 250, 0.35);
+}
+.header-select.is-menu-open,
+.header-select:focus {
+    background-color: #1e2d45;
+    border-color: #a8c7fa;
+    color: #ffffff;
+}
+.header-select.is-menu-open {
+    border-radius: 14px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a8c7fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'%3E%3C/polyline%3E%3C/svg%3E");
+}
+.form-select.is-menu-open {
+    border-color: #a8c7fa;
+    background-color: #161b26;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a8c7fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'%3E%3C/polyline%3E%3C/svg%3E");
+}
+.wm-target-select.is-menu-open {
+    background-color: #283c5e;
+    border-color: #a8c7fa;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23a8c7fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
-/* Hyprland / Material Expressive Workspace Switcher */
-.ws-switcher {
-    height: 32px;
-    display: inline-flex;
-    align-items: center;
-    background: #101218;
-    border: 1px solid var(--border-color);
-    border-radius: 9999px;
-    padding: 2px;
-    gap: 2px;
-    flex-shrink: 0;
-}
+/* Custom Material Expressive Floating Select Menu */
+.m3-select-menu {
+    position: fixed;
+    z-index: 3000;
+    background: rgba(24, 27, 35, 0.90);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.78);
+    border-radius: 18px;
+    padding: 6px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+    transform-origin: top center;
+    transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.m3-select-menu.is-above {
+    transform: translateY(6px) scale(0.96);
+    transform-origin: bottom center;
+}
+.m3-select-menu.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.m3-select-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #a8c7fa;
+    padding: 8px 12px 4px 12px;
+    user-select: none;
+}
+.m3-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: #e4e8f0;
+    font-family: var(--font-stack);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-radius 0.14s var(--spring), transform 0.1s var(--spring);
+}
+.m3-select-option:hover,
+.m3-select-option.is-focused {
+    background: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+.m3-select-option.is-selected {
+    background: #1e2d45;
+    color: #a8c7fa;
+    font-weight: 700;
+}
+.m3-select-option.is-selected:hover {
+    background: #273c5c;
+}
+.m3-select-option.is-disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.m3-select-option-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.m3-select-check {
+    font-size: 11px;
+    font-weight: 800;
+    color: #a8c7fa;
+    flex-shrink: 0;
+}
+
+/* Expressive Tonal Action Buttons */
+#btnQuickSave {
+    background: #143622;
+    color: #7ee29b;
+}
+#btnQuickSave:hover {
+    background: #1c4a2f;
+}
+#btnOpenLibrary {
+    background: #332510;
+    color: #f6c478;
+}
+#btnOpenLibrary:hover {
+    background: #473417;
+}
+#btnExport, #btnTriggerImport {
+    background: #222733;
+    color: #c5cfe0;
+}
+#btnExport:hover, #btnTriggerImport:hover {
+    background: #2e3546;
+    color: #ffffff;
+}
+#btnCompileScript {
+    height: 29px;
+    padding: 0 14px;
+    background: #7ee29b;
+    color: #052610;
+    font-weight: 700;
+}
+#btnCompileScript:hover {
+    background: #9beab2;
+}
+#btnAddSection {
+    background: #2b2342;
+    color: #d0bcff;
+}
+#btnAddSection:hover {
+    background: #3b305c;
+}
+#btnQuickRed {
+    background: #451b1e;
+    color: #f2b8b5 !important;
+}
+#btnQuickYellow {
+    background: #332510;
+    color: #f6c478 !important;
+}
+#btnQuickGreen {
+    background: #143622;
+    color: #7ee29b !important;
+}
+
+/* Desk Control Add Chips with Tonal Dots */
+.console-actions .console-btn::before,
+.wm-desk-toolbar .console-btn::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #a8c7fa;
+    flex-shrink: 0;
+}
+#btnAddLever::before, [data-ctype="lever"]::before { background: #f2b8b5; }
+#btnAddKnob::before, [data-ctype="knob"]::before { background: #f6c478; }
+#btnAddButton::before, [data-ctype="button"]::before { background: #a8c7fa; }
+#btnAddSwitch::before, [data-ctype="switch"]::before { background: #7ee29b; }
+#btnAddLed::before, [data-ctype="led"]::before { background: #d0bcff; }
+#btnAddText::before, [data-ctype="text"]::before { background: #9aa3b2; }
+
+/* Connected Pill Button Group in Viewport & WM Signal Toolbars */
+.viewport-toolbar .tool-btn,
+.wm-sig-toolbar .tool-btn {
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+.viewport-toolbar .tool-btn:first-child,
+.wm-sig-toolbar .tool-btn:first-child { border-radius: 9999px 6px 6px 9999px; }
+.viewport-toolbar .tool-btn:last-child,
+.wm-sig-toolbar .tool-btn:last-child { border-radius: 6px 9999px 9999px 6px; }
+.viewport-toolbar .tool-btn:hover,
+.wm-sig-toolbar .tool-btn:hover {
+    background: rgba(168, 199, 250, 0.18);
+    color: #a8c7fa;
+    border-radius: 6px;
+}
+.viewport-toolbar .tool-btn:first-child:hover,
+.wm-sig-toolbar .tool-btn:first-child:hover { border-radius: 9999px 6px 6px 9999px; }
+.viewport-toolbar .tool-btn:last-child:hover,
+.wm-sig-toolbar .tool-btn:last-child:hover { border-radius: 6px 9999px 9999px 6px; }
+.wm-sig-toolbar > div { gap: 2px !important; }
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+/* Hyprland / Material Expressive Workspace Switcher */
+.ws-switcher {
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    background: #101218;
+    border: 1px solid var(--border-color);
+    border-radius: 9999px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+}
 .ws-pill-btn {
     height: 26px;
     padding: 0 10px;
@@ -614,21 +626,21 @@ body.mode-network #wmDesktop { display: block !important; }
     gap: 5px;
     white-space: nowrap;
     transition: background 0.16s, color 0.16s, border-radius 0.14s var(--spring), transform 0.12s var(--spring);
-}
-.ws-pill-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
-}
-.ws-pill-btn.active {
-    background: var(--tonal-purple);
-    color: #1f103d;
-    font-weight: 700;
-}
-.ws-pill-btn:active,
-.ws-add-btn:active {
-    border-radius: 9px;
-    transform: scale(0.94);
-}
+}
+.ws-pill-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+.ws-pill-btn.active {
+    background: var(--tonal-purple);
+    color: #1f103d;
+    font-weight: 700;
+}
+.ws-pill-btn:active,
+.ws-add-btn:active {
+    border-radius: 9px;
+    transform: scale(0.94);
+}
 .ws-add-btn {
     width: 26px;
     height: 26px;
@@ -645,48 +657,48 @@ body.mode-network #wmDesktop { display: block !important; }
     align-items: center;
     justify-content: center;
     transition: background 0.14s, color 0.14s, transform 0.12s var(--spring);
-}
-.ws-add-btn:hover {
-    background: var(--tonal-blue-bg);
-    color: var(--accent);
+}
+.ws-add-btn:hover {
+    background: var(--tonal-blue-bg);
+    color: var(--accent);
 }
 
-/* Compact Header Icon Group & Workspace Index */
-.header-icon-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-}
-.header-icon-btn {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 10px;
-    outline: none;
-}
-.header-icon-btn:hover {
-    border-radius: 9999px;
-}
-.header-icon-btn:active {
-    border-radius: 8px;
-    transform: scale(0.92);
-}
-.header-btn:focus,
-.tool-btn:focus,
-.console-btn:focus,
-.mode-btn:focus,
-.tab-btn:focus,
-.ws-pill-btn:focus,
-.ws-add-btn:focus {
-    outline: none;
-}
-.ws-idx {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    opacity: 0.72;
-}
-.ws-pill-btn.active .ws-idx {
-    opacity: 1;
-    font-weight: 800;
+/* Compact Header Icon Group & Workspace Index */
+.header-icon-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.header-icon-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 10px;
+    outline: none;
+}
+.header-icon-btn:hover {
+    border-radius: 9999px;
+}
+.header-icon-btn:active {
+    border-radius: 8px;
+    transform: scale(0.92);
+}
+.header-btn:focus,
+.tool-btn:focus,
+.console-btn:focus,
+.mode-btn:focus,
+.tab-btn:focus,
+.ws-pill-btn:focus,
+.ws-add-btn:focus {
+    outline: none;
+}
+.ws-idx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.72;
+}
+.ws-pill-btn.active .ws-idx {
+    opacity: 1;
+    font-weight: 800;
 }
