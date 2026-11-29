@@ -59,7 +59,8 @@
                         var cmdCls = cmd.action === 'STOP' ? 'danger' : 'ok';
                         html += '<div class="net-card ' + (isAct ? 'is-active' : '') + '">';
                         html += '  <div class="net-card-row"><strong>' + s.id + ' (' + s.name + ')</strong><div style="display:flex;gap:4px;"><span class="net-badge ' + cmdCls + '">' + cmd.action + ' ' + cmd.maxSpeed + 'k</span><span class="net-badge">' + (s.currentAspect || 'DANGER') + '</span></div></div>';
-                        html += '  <div class="net-card-row" style="font-size:10px;color:var(--text-secondary);">Block: ' + (s.blockId || 'none') + ' | ' + (s.useTemplateCode ? 'Preset Code' : 'Custom Code') + '</div>';
+                        var reason = NetworkTopology.getSignalStatusReason(s);
+                        html += '  <div class="net-card-row" style="font-size:10px;color:var(--text-secondary);">Block: ' + (s.blockId || 'none') + ' | ' + reason + '</div>';
                         html += '  <div class="form-row"><select class="form-select nm-sig-tpl" data-id="' + s.id + '">' + buildTemplateOptions(s.templateId, false) + '</select></div>';
                         html += '  <div class="net-card-row">';
                         html += '    <button class="tool-btn nm-sel-sig" data-id="' + s.id + '">Select</button>';

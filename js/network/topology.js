@@ -157,6 +157,26 @@
             return this.getSwitchAtNode(exitNode);
         },
 
+        getSignalStatusReason: function(sig) {
+            if (!sig) return '';
+            if (NetworkState.globalControlValues && NetworkState.globalControlValues.EmergencyStop === 1) return 'Emergency Stop';
+            if (!this.isSignalPathConnected(sig.id)) {
+                var sw = this.getAheadSwitch(sig.id);
+                return sw ? ('Switch ' + sw.id + ' against ' + sig.blockId) : 'Switch misaligned';
+            }
+            if (sig.controlValues && sig.controlValues.ModeLever === 1) return 'Manual Lever';
+            var nextBlk = this.getNeighborBlock(sig.id, 1);
+            if (nextBlk && nextBlk.occupied) {
+                var tids = (nextBlk.trainIds && nextBlk.trainIds.length) ? (' (' + nextBlk.trainIds.join(', ') + ')') : '';
+                return nextBlk.id + ' occupied' + tids;
+            }
+            var nextSig = this.getNeighborSignal(sig.id, 1);
+            if (nextSig && String(nextSig.currentAspect).toUpperCase() === 'DANGER') {
+                return 'Next ' + nextSig.id + ' at DANGER';
+            }
+            return 'Route clear';
+        },
+
         isSignalPathConnected: function(sigId) {
             var sig = NetworkState.getSignal(sigId);
             if (!sig || !sig.blockId) return false;

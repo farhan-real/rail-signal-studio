@@ -100,7 +100,13 @@
                 var tr = selectedTrainId ? TrainSimulator.getTrain(selectedTrainId) : null;
                 if (!tr) { trainPop.style.display = 'none'; return; }
                 trainPop.style.display = 'flex';
-                trainInfoEl.textContent = tr.id + ' [' + (tr.status || 'READY') + ' | Max ' + (tr.maxSpeed !== undefined ? tr.maxSpeed : 80) + ' km/h]';
+                var holdInfo = '';
+                if (tr.heldBySignal) {
+                    var hs = NetworkState.getSignal(tr.heldBySignal);
+                    var hr = hs ? NetworkTopology.getSignalStatusReason(hs) : '';
+                    holdInfo = hr ? (' | ' + hr) : (' | Held @ ' + tr.heldBySignal);
+                }
+                trainInfoEl.textContent = tr.id + ' [' + (tr.status || 'READY') + ' | ' + (tr.maxSpeed !== undefined ? tr.maxSpeed : 80) + ' km/h' + holdInfo + ']';
             };
 
             var updateRouteSummary = function() {
