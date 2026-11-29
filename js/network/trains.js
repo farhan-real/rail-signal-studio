@@ -59,6 +59,26 @@
             SignalEvents.emit('network:map:updated');
         },
 
+        renameTrain: function(trainId, newName) {
+            var trn = this.getTrain(trainId);
+            if (!trn) return null;
+            var clean = String(newName || '').trim().replace(/[^a-zA-Z0-9_\-\s]/g, '');
+            if (!clean) return trn.id;
+            var newId = clean.replace(/\s+/g, '_');
+            if (newId.toUpperCase() !== trn.id.toUpperCase()) {
+                var base = newId, n = 2;
+                while (this.getTrain(newId)) { newId = base + '_' + n; n++; }
+            }
+            var oldId = trn.id;
+            trn.id = newId;
+            trn.name = clean;
+            this.recomputeOccupancy();
+            NetworkState.log('Renamed train ' + oldId + ' to ' + newId);
+            SignalEvents.emit('network:map:updated');
+            SignalEvents.emit('state:persist');
+            return newId;
+        },
+
         reverseTrain: function(trainId) {
             var trn = this.getTrain(trainId);
             if (!trn) return;

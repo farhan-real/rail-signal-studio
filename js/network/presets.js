@@ -175,7 +175,7 @@
                             { id: 'MainHoldLed', type: 'led', label: 'Main Lined', colorKey: 'green', x: 140, y: 180 },
                             { id: 'LoopLed', type: 'led', label: 'Loop Lined', colorKey: 'yellow', x: 260, y: 180 }
                         ],
-                        interlockScript: '%% Individual Switch & Safety Interlocking\nmainloop {\n    if switch SW1 is NORMAL AND switch SW2 is NORMAL {\n        set MainHoldLed; unset LoopLed;\n        LOOP_ST.aspect DANGER;\n    } elif switch SW1 is REVERSE AND switch SW2 is REVERSE {\n        set LoopLed; unset MainHoldLed;\n        MAIN_ST.aspect DANGER;\n    } elif switch SW1 is NORMAL {\n        unset MainHoldLed; unset LoopLed;\n        LOOP_ST.aspect DANGER;\n    } else {\n        unset MainHoldLed; unset LoopLed;\n        MAIN_ST.aspect DANGER;\n    }\n    if EmergencyStop is 1 {\n        HOME_1.aspect DANGER; MAIN_ST.aspect DANGER; LOOP_ST.aspect DANGER;\n    }\n}',
+                        interlockScript: '%% Individual Switch & Safety Interlocking\nmainloop {\n    if switch SW1 is NORMAL AND switch SW2 is NORMAL {\n        set MainHoldLed; unset LoopLed;\n    } elif switch SW1 is REVERSE AND switch SW2 is REVERSE {\n        set LoopLed; unset MainHoldLed;\n    } else {\n        unset MainHoldLed; unset LoopLed;\n    }\n    if EmergencyStop is 1 {\n        HOME_1.aspect DANGER; MAIN_ST.aspect DANGER; LOOP_ST.aspect DANGER; ADV_1.aspect DANGER;\n    }\n}',
                         windowLayout: [
                             { id: 'win_map', type: 'trackmap', title: 'Station VDU Map', x: 0, y: 0, w: 62, h: 46 },
                             { id: 'win_desk_g', type: 'controldesk', title: 'Station Control Desk', target: 'global', x: 0, y: 46, w: 32, h: 54 },
@@ -233,7 +233,7 @@
                             { id: 'W2', type: 'lever', label: 'Weiche W2', color: '#f0a316', states: ['GL 1', 'GL 2'], positions: 2, defaultValue: 0, x: 160, y: 20 },
                             { id: 'EmergencyStop', type: 'switch', label: 'Nothalt', states: ['FREI', 'HALT'], defaultValue: 0, x: 20, y: 180 }
                         ],
-                        interlockScript: '%% Stellwerk (Individual Weichen Interlock)\nmainloop {\n    if switch W1 is REVERSE { ASIG_N1.aspect DANGER; }\n    else { ASIG_N2.aspect DANGER; }\n    if EmergencyStop is 1 {\n        ESIG_A.aspect DANGER; ASIG_N1.aspect DANGER; ASIG_N2.aspect DANGER; BKSIG_4.aspect DANGER;\n    }\n}',
+                        interlockScript: '%% Stellwerk (Individual Weichen Interlock)\nmainloop {\n    if EmergencyStop is 1 {\n        ESIG_A.aspect DANGER; ASIG_N1.aspect DANGER; ASIG_N2.aspect DANGER; BKSIG_4.aspect DANGER;\n    }\n}',
                         windowLayout: [
                             { id: 'win_map', type: 'trackmap', title: 'ESTW Track Map', x: 0, y: 0, w: 62, h: 48 },
                             { id: 'win_desk_g', type: 'controldesk', title: 'Stellwerk Desk', target: 'global', x: 0, y: 48, w: 30, h: 52 },
@@ -364,7 +364,7 @@
                             { id: 'SW2', type: 'lever', label: 'SW2 Dn Xover', color: '#f0a316', states: ['MAIN', 'CROSS'], positions: 2, defaultValue: 0, x: 160, y: 20 },
                             { id: 'EmergencyStop', type: 'switch', label: 'All Stop', states: ['RUN', 'STOP'], defaultValue: 0, x: 20, y: 180 }
                         ],
-                        interlockScript: '%% Individual Crossover Switch Protection\nmainloop {\n    if switch SW1 is REVERSE { UP_S.aspect DANGER; }\n    if switch SW2 is REVERSE { DN_S.aspect DANGER; }\n    if switch SW1 is REVERSE AND switch SW2 is NORMAL { UP_H.aspect DANGER; }\n    if switch SW2 is REVERSE AND switch SW1 is NORMAL { DN_H.aspect DANGER; }\n    if EmergencyStop is 1 { UP_H.aspect DANGER; UP_S.aspect DANGER; DN_H.aspect DANGER; DN_S.aspect DANGER; }\n}',
+                        interlockScript: '%% Individual Crossover Switch Protection\nmainloop {\n    if switch SW1 is REVERSE AND switch SW2 is NORMAL { UP_H.aspect DANGER; }\n    if switch SW2 is REVERSE AND switch SW1 is NORMAL { DN_H.aspect DANGER; }\n    if EmergencyStop is 1 { UP_H.aspect DANGER; UP_S.aspect DANGER; DN_H.aspect DANGER; DN_S.aspect DANGER; }\n}',
                         windowLayout: [
                             { id: 'win_map', type: 'trackmap', title: 'Crossover Map', x: 0, y: 0, w: 66, h: 50 },
                             { id: 'win_desk_g', type: 'controldesk', title: 'Block Post Desk', target: 'global', x: 0, y: 50, w: 32, h: 50 },

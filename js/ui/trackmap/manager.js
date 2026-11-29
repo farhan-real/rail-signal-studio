@@ -86,7 +86,7 @@
                         var tr = NetworkState.trains[trIdx];
                         html += '<div class="net-card">';
                         html += '  <div class="net-card-row"><strong>' + tr.id + '</strong><span class="net-badge">' + tr.blockId + '</span><span class="net-badge ' + (tr.heldBySignal ? 'danger' : 'ok') + '">' + (tr.status || 'READY') + ' ' + (tr.maxSpeed !== undefined ? tr.maxSpeed : 80) + 'km/h</span></div>';
-                        html += '  <div class="net-card-row"><button class="tool-btn nm-step-trn" data-id="' + tr.id + '">Step &rarr;</button><button class="tool-btn nm-rev-trn" data-id="' + tr.id + '">Reverse</button><button class="tool-btn nm-del-trn" data-id="' + tr.id + '" style="color:#f87171;">Remove</button></div>';
+                        html += '  <div class="net-card-row"><button class="tool-btn nm-step-trn" data-id="' + tr.id + '">Step &rarr;</button><button class="tool-btn nm-rev-trn" data-id="' + tr.id + '">Reverse</button><button class="tool-btn nm-ren-trn" data-id="' + tr.id + '">Rename</button><button class="tool-btn nm-del-trn" data-id="' + tr.id + '" style="color:#f87171;">Remove</button></div>';
                         html += '</div>';
                     }
                     html += '<div style="font-size:10px;color:var(--text-secondary);margin:8px 0 6px;">Track Blocks (' + NetworkState.blocks.length + ')</div>';
@@ -188,6 +188,16 @@
                 });
                 body.querySelectorAll('.nm-rev-trn').forEach(function(b) {
                     b.onclick = function() { TrainSimulator.reverseTrain(this.getAttribute('data-id')); render(); };
+                });
+                body.querySelectorAll('.nm-ren-trn').forEach(function(b) {
+                    b.onclick = function() {
+                        var tid = this.getAttribute('data-id');
+                        var n = prompt('Enter new train name:', tid);
+                        if (n !== null && n.trim()) {
+                            TrainSimulator.renameTrain(tid, n);
+                            render();
+                        }
+                    };
                 });
                 body.querySelectorAll('.nm-del-trn').forEach(function(b) {
                     b.onclick = function() { TrainSimulator.removeTrain(this.getAttribute('data-id')); NetworkRuntime.onTick(); render(); };

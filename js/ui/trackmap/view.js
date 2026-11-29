@@ -56,6 +56,7 @@
                 '<button class="tool-btn tm-t-prev">&larr; Step</button>' +
                 '<button class="tool-btn tm-t-next">Step &rarr;</button>' +
                 '<button class="tool-btn tm-t-rev">Reverse</button>' +
+                '<button class="tool-btn tm-t-ren">Rename</button>' +
                 '<button class="tool-btn tm-t-del" style="color:#f87171;">Remove</button>';
             var trainInfoEl = trainPop.querySelector('.tm-t-info');
             trainPop.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
@@ -75,6 +76,16 @@
                 e.stopPropagation();
                 if (!selectedTrainId) return;
                 TrainSimulator.reverseTrain(selectedTrainId);
+            });
+            trainPop.querySelector('.tm-t-ren').addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!selectedTrainId) return;
+                var tr = TrainSimulator.getTrain(selectedTrainId);
+                var n = prompt('Enter new train name:', tr ? tr.id : selectedTrainId);
+                if (n !== null && n.trim()) {
+                    selectedTrainId = TrainSimulator.renameTrain(selectedTrainId, n);
+                    render();
+                }
             });
             trainPop.querySelector('.tm-t-del').addEventListener('click', function(e) {
                 e.stopPropagation();
