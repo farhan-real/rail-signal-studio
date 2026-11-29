@@ -43,7 +43,8 @@
                 return [p1, s1, s2, p2];
             }
 
-            if (Math.abs(dx) > 6 && Math.abs(dy) > 6 && blk.trackType === 'branch') {
+            if (Math.abs(dx) > 6 && Math.abs(dy) > 6 && blk.trackType === 'branch' &&
+                (NetworkTopology.isNodeEnd(blk.fromNode) || NetworkTopology.isNodeEnd(blk.toNode))) {
                 if (isVert) {
                     var tV = Math.min(Math.abs(dx), Math.abs(dy) * 0.45);
                     return [p1, { x: p2.x, y: p1.y + (dy >= 0 ? tV : -tV) }, p2];

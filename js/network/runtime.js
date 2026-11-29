@@ -125,6 +125,17 @@
             return NetworkTopology.getBlock(refName);
         },
 
+        hasTrainAheadOnBlock: function(sig) {
+            if (!sig || !sig.blockId || !NetworkState.trains) return false;
+            for (var i = 0; i < NetworkState.trains.length; i++) {
+                var tr = NetworkState.trains[i];
+                if (tr.blockId !== sig.blockId) continue;
+                if (sig.direction === 1 && tr.offset > (sig.pos || 0.85) + 0.01) return true;
+                if (sig.direction === -1 && tr.offset < (sig.pos || 0.15) - 0.01) return true;
+            }
+            return false;
+        },
+
         evalExpr: function(node, ctxSig) {
             if (!node) return false;
             switch (node.type) {
@@ -134,7 +145,11 @@
                 case 'BLOCK_STATE':
                     var blk = this.resolveTargetBlock(node.target, ctxSig);
                     var wantOcc = String(node.state || 'OCCUPIED').toUpperCase() === 'OCCUPIED';
-                    return blk ? (!!blk.occupied === wantOcc) : false;
+                    var occ = blk ? !!blk.occupied : false;
+                    if (!occ && ctxSig && String(node.target || '').toUpperCase() === 'NEXT') {
+                        occ = this.hasTrainAheadOnBlock(ctxSig);
+                    }
+                    return blk ? (occ === wantOcc) : false;
                 case 'SWITCH_STATE':
                     var sw = NetworkTopology.getSwitch(node.target);
                     return sw ? (String(sw.position).toUpperCase() === String(node.state).toUpperCase()) : false;
