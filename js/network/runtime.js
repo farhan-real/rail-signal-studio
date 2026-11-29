@@ -15,7 +15,9 @@
             });
             SignalEvents.on('control:changed', function(payload) {
                 if (NetworkState.mode === 'network' && !self.isPaused) {
-                    var act = NetworkState.getActiveSignal();
+                    var act = (payload && payload.signalId)
+                        ? NetworkState.getSignal(payload.signalId)
+                        : NetworkState.getActiveSignal();
                     if (act) {
                         act.controlValues[payload.id] = payload.value;
                         var rt = self.signalRts[act.id];
@@ -270,6 +272,7 @@
             if (!rt || !rt.ast || !rt.ast.aspects[aspectName]) return;
             var asp = rt.ast.aspects[aspectName];
             var prevAsp = sig.currentAspect;
+            var prevLampsStr = JSON.stringify(sig.lampStates || {});
             NetworkState.withSignalContext(sig, function() {
                 SignalRuntime.ast = rt.ast;
                 SignalRuntime.activeBlinks = rt.activeBlinks;
@@ -291,7 +294,7 @@
                 maxSpeed: asp.trainMaxSpeed !== undefined ? asp.trainMaxSpeed : defSpd
             };
             sig.currentAspect = aspectName;
-            if (prevAsp !== aspectName) {
+            if (prevAsp !== aspectName || JSON.stringify(sig.lampStates || {}) !== prevLampsStr) {
                 SignalEvents.emit('network:aspect:changed', { signalId: sig.id, aspect: aspectName });
             }
         },
@@ -323,7 +326,12 @@
                 if (tSig) {
                     var tRt = this.signalRts[tSig.id];
                     if (tRt) tRt.overridden = true;
-                    if (tSig.currentAspect !== act.target) this.setSignalAspect(tSig, act.target);
+                    var tApplied = NetworkState.withSignalContext(tSig, function() {
+                        SignalRuntime.ast = tRt ? tRt.ast : null;
+                        SignalRuntime.activeBlinks = tRt ? tRt.activeBlinks : {};
+                        return SignalRuntime.isAspectApplied(act.target);
+                    });
+                    if (!tApplied) this.setSignalAspect(tSig, act.target);
                 }
                 return null;
             }
@@ -493,9 +501,14 @@
                     if (!NetworkTopology.isSignalPathConnected(sig.id)) {
                         if (sRt) sRt.overridden = true;
                         var dName = (sRt && sRt.ast && sRt.ast.aspects.DANGER) ? 'DANGER' : ((sRt && sRt.ast && sRt.ast.aspects.STOP) ? 'STOP' : null);
-                        if (dName && sig.currentAspect !== dName) {
-                            this.setSignalAspect(sig, dName);
-                        } else if (!dName) {
+                        if (dName) {
+                            var dApplied = NetworkState.withSignalContext(sig, function() {
+                                SignalRuntime.ast = sRt ? sRt.ast : null;
+                                SignalRuntime.activeBlinks = sRt ? sRt.activeBlinks : {};
+                                return SignalRuntime.isAspectApplied(dName);
+                            });
+                            if (!dApplied) this.setSignalAspect(sig, dName);
+                        } else {
                             sig.trainCommand = { action: 'STOP', maxSpeed: 0 };
                         }
                     }

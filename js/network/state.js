@@ -237,12 +237,25 @@
 
         saveGlobalStateToSignal: function(sig) {
             if (!sig || !window.SignalState) return;
+            var prevLamps = sig.lampStates || {};
+            var prevMatrixLit = (sig.matrix && sig.matrix.lit !== undefined) ? sig.matrix.lit : undefined;
+            var runtimeOwned = { currentAspect: true, lampStates: true, controlValues: true, groups: true, variables: true, enums: true };
             for (var i = 0; i < SIGNAL_FIELDS.length; i++) {
                 var k = SIGNAL_FIELDS[i];
-                if (k === 'id' || k === 'name') continue;
+                if (k === 'id' || k === 'name' || runtimeOwned[k]) continue;
                 if (k === 'script' && sig.useTemplateCode) continue;
                 sig[k] = deepClone(SignalState[k]);
             }
+            if (sig.matrix && prevMatrixLit !== undefined) {
+                sig.matrix.lit = prevMatrixLit;
+            }
+            var nextLamps = {};
+            var units = (sig.lamps || []).concat(sig.feathers || []);
+            for (var u = 0; u < units.length; u++) {
+                var uid = units[u].id;
+                nextLamps[uid] = (prevLamps[uid] !== undefined) ? !!prevLamps[uid] : !!SignalState.lampStates[uid];
+            }
+            sig.lampStates = nextLamps;
         },
 
         withSignalContext: function(sig, fn) {

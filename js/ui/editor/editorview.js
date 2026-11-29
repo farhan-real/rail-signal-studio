@@ -50,6 +50,11 @@
             this.textarea.value = raw.replace(/^\s*section\s+(?:"([^"]*)"|([A-Za-z0-9_]+))\s*;?/gim, function(m, p1, p2) {
                 return '%% ' + (p1 || p2 || 'Section');
             });
+            if (window.NetworkState && NetworkState.mode === 'network') {
+                this.renderGutterAndSeparators();
+                this.runLinter();
+                return;
+            }
             this.onInput();
             this.compile();
         },

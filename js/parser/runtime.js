@@ -19,6 +19,7 @@
         init: function() {
             var self = this;
             SignalEvents.on('control:changed', function(payload) {
+                if (window.NetworkState && NetworkState.mode === 'network') return;
                 if (self.holdOnNext && payload.value !== 0) {
                     self.holdOnNext = false;
                     self.holdBlinks = {};
@@ -57,6 +58,7 @@
 
         startMainClock: function() {
             this.stopMainClock();
+            if (window.NetworkState && NetworkState.mode === 'network') return;
             var self = this, lastTick = Date.now();
             this.clockId = setInterval(function() {
                 var now = Date.now();
@@ -458,7 +460,7 @@
         },
 
         onTick: function() {
-            if (!this.ast || this.isPaused) return;
+            if ((window.NetworkState && NetworkState.mode === 'network') || !this.ast || this.isPaused) return;
             var now = Date.now();
 
             if (this.holdUntil) {

@@ -189,23 +189,40 @@
             this.variables = data.variables || {};
             this.enums = data.enums || {};
             this.script = data.script || '';
-            this.currentAspect = 'DANGER';
+            this.currentAspect = data.currentAspect || 'DANGER';
             this.lampStates = {};
             this.controlValues = {};
 
-            var litDefaultRed = false;
-            for (var i = 0; i < this.lamps.length; i++) {
-                var l = this.lamps[i];
-                var isRed = !litDefaultRed && ((l.color || '').toLowerCase() === 'red' || l.id.toUpperCase().indexOf('RED') === 0);
-                this.lampStates[l.id] = isRed;
-                if (isRed) litDefaultRed = true;
+            var hasLampStates = !!(data.lampStates && Object.keys(data.lampStates).length > 0);
+            if (hasLampStates) {
+                for (var lk in data.lampStates) {
+                    this.lampStates[lk] = !!data.lampStates[lk];
+                }
+                for (var li = 0; li < this.lamps.length; li++) {
+                    if (this.lampStates[this.lamps[li].id] === undefined) this.lampStates[this.lamps[li].id] = false;
+                }
+                for (var fi = 0; fi < this.feathers.length; fi++) {
+                    if (this.lampStates[this.feathers[fi].id] === undefined) this.lampStates[this.feathers[fi].id] = false;
+                }
+            } else {
+                var litDefaultRed = false;
+                for (var i = 0; i < this.lamps.length; i++) {
+                    var l = this.lamps[i];
+                    var isRed = !litDefaultRed && ((l.color || '').toLowerCase() === 'red' || l.id.toUpperCase().indexOf('RED') === 0);
+                    this.lampStates[l.id] = isRed;
+                    if (isRed) litDefaultRed = true;
+                }
+                for (var f = 0; f < this.feathers.length; f++) this.lampStates[this.feathers[f].id] = false;
             }
-            for (var f = 0; f < this.feathers.length; f++) this.lampStates[this.feathers[f].id] = false;
 
             var placedBoxes = [];
             for (var j = 0; j < this.controls.length; j++) {
                 var ctrl = this.controls[j];
-                this.controlValues[ctrl.id] = ctrl.defaultValue !== undefined ? ctrl.defaultValue : 0;
+                if (data.controlValues && data.controlValues[ctrl.id] !== undefined) {
+                    this.controlValues[ctrl.id] = data.controlValues[ctrl.id];
+                } else {
+                    this.controlValues[ctrl.id] = ctrl.defaultValue !== undefined ? ctrl.defaultValue : 0;
+                }
                 var cx = ctrl.x !== undefined ? ctrl.x : (20 + j * 120);
                 var cy = ctrl.y !== undefined ? ctrl.y : 20;
                 cx = Math.round(cx / GRID) * GRID;
