@@ -30,7 +30,7 @@
             menu.style.maxHeight = '';
             menu.style.overflowY = '';
 
-            var desk = document.getElementById('consoleDesk') || document.body;
+            var desk = (wrap && wrap.closest && wrap.closest('.console-desk')) || document.getElementById('consoleDesk') || document.body;
             var deskRect = desk.getBoundingClientRect();
             var maxH = Math.max(120, Math.round(deskRect.height - 16));
             menu.style.maxHeight = maxH + 'px';
@@ -89,13 +89,28 @@
             });
         },
 
+        runInDesk: function(wrap, fn) {
+            var desk = wrap && wrap.closest ? wrap.closest('.console-desk') : null;
+            if (desk && desk._withCtx) return desk._withCtx(fn);
+            return fn();
+        },
+
+        refreshDesk: function(wrap) {
+            var desk = wrap && wrap.closest ? wrap.closest('.console-desk') : null;
+            if (desk && desk._rerender) { desk._rerender(); return; }
+            self.refreshDesk(wrap);
+        },
+
         openMenu: function(wrap, targetId, isCtrl) {
             this.closeMenu();
             this.activeWrap = wrap;
             wrap.classList.add('menu-open');
 
-            var ctrl = isCtrl ? SignalState.controls.filter(function(c) { return c.id === targetId; })[0] : null;
-            var textObj = !isCtrl ? SignalState.texts.filter(function(t) { return t.id === targetId; })[0] : null;
+            var ctrl = null, textObj = null;
+            this.runInDesk(wrap, function() {
+                ctrl = isCtrl ? SignalState.controls.filter(function(c) { return c.id === targetId; })[0] : null;
+                textObj = !isCtrl ? SignalState.texts.filter(function(t) { return t.id === targetId; })[0] : null;
+            });
             var menu = document.createElement('div');
             menu.className = 'control-dot-menu';
 
@@ -114,9 +129,13 @@
             addBtn('Resize', '', function(e) { e.stopPropagation(); self.togglePanel(menu, 'resize', ctrl || textObj, isCtrl, wrap); });
             addBtn('Modify', '', function(e) { e.stopPropagation(); self.togglePanel(menu, 'modify', ctrl || textObj, isCtrl, wrap); });
             addBtn('Delete', 'btn-danger', function(e) {
-                e.stopPropagation(); self.closeMenu();
-                if (isCtrl) SignalState.removeControl(targetId);
-                else SignalState.removeText(targetId);
+                e.stopPropagation();
+                self.runInDesk(wrap, function() {
+                    if (isCtrl) SignalState.removeControl(targetId);
+                    else SignalState.removeText(targetId);
+                });
+                self.closeMenu();
+                self.refreshDesk(wrap);
             });
 
             menu.appendChild(row);
@@ -143,13 +162,13 @@
             var panel = document.createElement('div');
             panel.className = 'cmenu-panel';
             panel.setAttribute('data-panel-type', type);
-            if (type === 'resize') this.buildResizePanel(panel, target);
+            if (type === 'resize') this.buildResizePanel(panel, target, wrap);
             else if (type === 'modify') this.buildModifyPanel(panel, target, isCtrl, wrap);
             menu.appendChild(panel);
             this.adjustMenuPosition(menu, wrap);
         },
 
-        buildResizePanel: function(panel, target) {
+        buildResizePanel: function(panel, target, wrap) {
             var label = document.createElement('span');
             label.className = 'cmenu-label'; label.textContent = 'Scale Size';
             panel.appendChild(label);
@@ -162,7 +181,7 @@
                 b.addEventListener('click', function(e) {
                     e.stopPropagation(); target.scale = s;
                     SignalEvents.emit('state:persist');
-                    if (window.ConsoleUI) window.ConsoleUI.render();
+                    self.refreshDesk(wrap);
                     self.closeMenu();
                 });
                 row.appendChild(b);
@@ -194,7 +213,7 @@
             addField('Display Label', target.label || target.id, function(v) {
                 target.label = v.trim() || target.id;
                 SignalEvents.emit('state:persist');
-                if (window.ConsoleUI) window.ConsoleUI.render();
+                self.refreshDesk(wrap);
             });
 
             addField('Script Identifier (ID)', target.id, function(v) {
@@ -206,7 +225,7 @@
                     target.id = nId;
                     if (wrap) wrap.setAttribute('data-id', nId);
                     SignalEvents.emit('state:persist');
-                    if (window.ConsoleUI) window.ConsoleUI.render();
+                    self.refreshDesk(wrap);
                 }
             });
 
@@ -220,7 +239,7 @@
                         if (target.type === 'lever') target.positions = Math.min(5, Math.max(2, parsed.length));
                     }
                     SignalEvents.emit('state:persist');
-                    if (window.ConsoleUI) window.ConsoleUI.render();
+                    self.refreshDesk(wrap);
                 });
             } else if (target.type === 'button') {
                 var bColorLbl = document.createElement('span'); bColorLbl.className = 'cmenu-label'; bColorLbl.textContent = 'Button Color';
@@ -243,7 +262,7 @@
                         if (colorPick) colorPick.value = item.hex;
                         if (colorInp) colorInp.value = item.hex;
                         SignalEvents.emit('state:persist');
-                        if (window.ConsoleUI) window.ConsoleUI.render();
+                        self.refreshDesk(wrap);
                     });
                     bColorRow.appendChild(b);
                 });
@@ -264,7 +283,7 @@
                 colorInp.addEventListener('change', function() {
                     colorPick.value = this.value; target.color = this.value;
                     SignalEvents.emit('state:persist');
-                    if (window.ConsoleUI) window.ConsoleUI.render();
+                    self.refreshDesk(wrap);
                 });
                 pickRow.appendChild(colorPick); pickRow.appendChild(colorInp);
                 panel.appendChild(pickRow);
@@ -276,7 +295,7 @@
                 btnMom.addEventListener('click', function(e) {
                     e.stopPropagation(); target.isToggle = false;
                     SignalEvents.emit('state:persist');
-                    if (window.ConsoleUI) window.ConsoleUI.render();
+                    self.refreshDesk(wrap);
                 });
                 var btnTog = document.createElement('button');
                 btnTog.className = 'cmenu-btn' + (target.isToggle ? ' active' : '');
@@ -284,7 +303,7 @@
                 btnTog.addEventListener('click', function(e) {
                     e.stopPropagation(); target.isToggle = true;
                     SignalEvents.emit('state:persist');
-                    if (window.ConsoleUI) window.ConsoleUI.render();
+                    self.refreshDesk(wrap);
                 });
                 modeRow.appendChild(btnMom); modeRow.appendChild(btnTog);
                 panel.appendChild(modeRow);
@@ -294,7 +313,7 @@
                     var parsed = v.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
                     if (parsed.length >= 2) target.states = [parsed[0], parsed[1]];
                     SignalEvents.emit('state:persist');
-                    if (window.ConsoleUI) window.ConsoleUI.render();
+                    self.refreshDesk(wrap);
                 });
             } else if (target.type === 'led') {
                 var cLbl = document.createElement('span'); cLbl.className = 'cmenu-label'; cLbl.textContent = 'LED Color';
@@ -306,7 +325,7 @@
                     b.addEventListener('click', function(e) {
                         e.stopPropagation(); target.colorKey = ck;
                         SignalEvents.emit('state:persist');
-                        if (window.ConsoleUI) window.ConsoleUI.render();
+                        self.refreshDesk(wrap);
                     });
                     cRow.appendChild(b);
                 });
@@ -323,6 +342,13 @@
             var isCtrl = wrap.hasAttribute('data-id');
             var isDragging = false, startX = 0, startY = 0, initLeft = 0, initTop = 0, targetX = 0, targetY = 0;
             var badge = null;
+            var targetScale = 1.0;
+            this.runInDesk(wrap, function() {
+                var arr = isCtrl ? SignalState.controls : SignalState.texts;
+                for (var idx = 0; idx < arr.length; idx++) {
+                    if (arr[idx].id === targetId) { targetScale = arr[idx].scale || 1.0; break; }
+                }
+            });
 
             var onPointerDown = function(e) {
                 if (e.target.closest('.control-dot-menu')) return;
@@ -360,8 +386,17 @@
                 wrap.style.top = targetY + 'px';
                 if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
 
-                if (isCtrl) SignalState.updateControlPos(targetId, targetX, targetY);
-                else SignalState.updateTextPos(targetId, targetX, targetY);
+                var d = wrap && wrap.closest ? wrap.closest('.console-desk') : null;
+                if (d && d._withCtx) {
+                    d._withCtx(function() {
+                        if (isCtrl) SignalState.updateControlPos(targetId, targetX, targetY);
+                        else SignalState.updateTextPos(targetId, targetX, targetY);
+                    });
+                } else {
+                    if (isCtrl) SignalState.updateControlPos(targetId, targetX, targetY);
+                    else SignalState.updateTextPos(targetId, targetX, targetY);
+                }
+                if (targetScale && targetScale !== 1.0) wrap.style.transform = 'scale(' + targetScale + ')';
             };
 
             wrap._moveDown = onPointerDown; wrap._moveMove = onPointerMove; wrap._moveUp = onPointerUp;

@@ -174,6 +174,7 @@
                 '  <button class="console-btn wm-add-c" data-ctype="button">+ Button</button>' +
                 '  <button class="console-btn wm-add-c" data-ctype="switch">+ Switch</button>' +
                 '  <button class="console-btn wm-add-c" data-ctype="led">+ LED</button>' +
+                '  <button class="console-btn wm-add-c" data-ctype="text">+ Text</button>' +
                 '</div>' +
                 '<div class="console-desk" style="flex:1;"></div>';
 
@@ -219,9 +220,11 @@
                 }
                 desk.innerHTML = '';
                 withCtx(function() {
-                    if (SignalState.controls.length === 0) {
+                    if (SignalState.controls.length === 0 && SignalState.texts.length === 0) {
                         desk.innerHTML = '<div style="padding:14px;color:var(--text-secondary);font-size:11px;">No controls on this desk yet. Click + Lever / + Rotary / + Switch above.</div>';
                     }
+                    var placed = [];
+                    var maxDeskW = Math.max(240, desk.clientWidth || 340);
                     for (var i = 0; i < SignalState.controls.length; i++) {
                         var ctrl = SignalState.controls[i];
                         var body = '';
@@ -231,14 +234,45 @@
                         else if (ctrl.type === 'switch') body = ButtonControl.renderSwitch(ctrl);
                         else if (ctrl.type === 'led') body = LedControl.render(ctrl);
 
+                        var cw = SignalState.getControlWidth(ctrl);
+                        var ch = 108;
+                        var px = Math.round((ctrl.x !== undefined ? ctrl.x : 20) / 20) * 20;
+                        var py = Math.round((ctrl.y !== undefined ? ctrl.y : 20) / 20) * 20;
+                        for (var p = 0; p < placed.length; p++) {
+                            var b = placed[p];
+                            if (px < b.r && (px + cw) > b.x && py < b.b && (py + ch) > b.y) {
+                                px = Math.ceil((b.r + 12) / 20) * 20;
+                                if (px + cw > maxDeskW && maxDeskW > cw + 24) {
+                                    px = 20;
+                                    py = Math.ceil((b.b + 12) / 20) * 20;
+                                }
+                                p = -1;
+                            }
+                        }
+                        ctrl.x = px; ctrl.y = py;
+                        placed.push({ x: px, y: py, r: px + cw, b: py + ch });
+
                         var wrap = document.createElement('div');
                         wrap.className = 'draggable-wrapper';
                         wrap.setAttribute('data-id', ctrl.id);
-                        var px = Math.round((ctrl.x !== undefined ? ctrl.x : 20) / 20) * 20;
-                        var py = Math.round((ctrl.y !== undefined ? ctrl.y : 20) / 20) * 20;
-                        wrap.style.cssText = 'left:' + px + 'px; top:' + py + 'px;';
+                        var sc = ctrl.scale || 1.0;
+                        wrap.style.cssText = 'left:' + px + 'px; top:' + py + 'px; transform-origin: top left;' + (sc !== 1.0 ? (' transform: scale(' + sc + ');') : '');
                         wrap.innerHTML = body;
+                        if (window.ConsoleMenu) ConsoleMenu.attachDot(wrap, ctrl.id, true);
                         desk.appendChild(wrap);
+                    }
+                    for (var t = 0; t < SignalState.texts.length; t++) {
+                        var txt = SignalState.texts[t];
+                        var tx = Math.round((txt.x !== undefined ? txt.x : 20) / 20) * 20;
+                        var ty = Math.round((txt.y !== undefined ? txt.y : 140) / 20) * 20;
+                        var tWrap = document.createElement('div');
+                        tWrap.className = 'draggable-wrapper';
+                        tWrap.setAttribute('data-text-id', txt.id);
+                        var tsc = txt.scale || 1.0;
+                        tWrap.style.cssText = 'left:' + tx + 'px; top:' + ty + 'px; transform-origin: top left;' + (tsc !== 1.0 ? (' transform: scale(' + tsc + ');') : '');
+                        tWrap.innerHTML = '<div class="console-item text-item"><input type="text" class="text-content" value="' + txt.text + '" data-input-text="' + txt.id + '"/></div>';
+                        if (window.ConsoleMenu) ConsoleMenu.attachDot(tWrap, txt.id, false);
+                        desk.appendChild(tWrap);
                     }
                     LeverControl.bindEvents(desk);
                     KnobControl.bindEvents(desk);
@@ -246,6 +280,8 @@
                     LedControl.bindEvents(desk);
                 });
             };
+            desk._withCtx = withCtx;
+            desk._rerender = renderDesk;
 
             var syncDeskTarget = function() {
                 var ctx = getCtx();
@@ -260,10 +296,14 @@
                     var tp = this.getAttribute('data-ctype');
                     var ctx = getCtx();
                     if (!ctx) return;
+                    if (tp === 'text') {
+                        ctx.texts.push({ id: 'text_' + Date.now(), text: 'Label', x: 20, y: 140, scale: 1.0 });
+                        renderDesk();
+                        SignalEvents.emit('state:persist');
+                        return;
+                    }
                     var id = tp.toUpperCase() + '_' + (ctx.controls.length + 1);
-                    var x = 20 + (ctx.controls.length % 4) * 120;
-                    var y = 20 + Math.floor(ctx.controls.length / 4) * 100;
-                    var item = { id: id, label: id, type: tp, x: x, y: y, defaultValue: 0 };
+                    var item = { id: id, label: id, type: tp, x: 20, y: 20, defaultValue: 0 };
                     if (tp === 'lever') { item.color = '#d92525'; item.positions = 3; }
                     if (tp === 'knob') { item.states = ['0', '1', '2']; item.mode = 'half'; }
                     if (tp === 'button') { item.color = '#2e68f8'; item.isToggle = false; }

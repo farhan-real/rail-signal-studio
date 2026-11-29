@@ -284,11 +284,23 @@
         getVar: function(name) { return this.variables[name]; },
         setVar: function(name, val) { this.variables[name] = val; },
 
+        getDeskStore: function() {
+            if (window.NetworkState && NetworkState.mode === 'network' && this.__deskTarget) {
+                if (this.__deskTarget === 'global') {
+                    return { controls: NetworkState.globalControls, texts: NetworkState.globalTexts, values: NetworkState.globalControlValues, isGlobal: true };
+                }
+                var tSig = NetworkState.getSignal(this.__deskTarget);
+                if (tSig) return { controls: tSig.controls, texts: tSig.texts, values: tSig.controlValues, sig: tSig };
+            }
+            return { controls: this.controls, texts: this.texts, values: this.controlValues };
+        },
+
         updateControlPos: function(id, x, y) {
-            for (var i = 0; i < this.controls.length; i++) {
-                if (this.controls[i].id === id) {
-                    this.controls[i].x = x;
-                    this.controls[i].y = y;
+            var st = this.getDeskStore();
+            for (var i = 0; i < st.controls.length; i++) {
+                if (st.controls[i].id === id) {
+                    st.controls[i].x = x;
+                    st.controls[i].y = y;
                     SignalEvents.emit('state:persist');
                     break;
                 }
@@ -296,10 +308,11 @@
         },
 
         updateTextPos: function(id, x, y) {
-            for (var i = 0; i < this.texts.length; i++) {
-                if (this.texts[i].id === id) {
-                    this.texts[i].x = x;
-                    this.texts[i].y = y;
+            var st = this.getDeskStore();
+            for (var i = 0; i < st.texts.length; i++) {
+                if (st.texts[i].id === id) {
+                    st.texts[i].x = x;
+                    st.texts[i].y = y;
                     SignalEvents.emit('state:persist');
                     break;
                 }
@@ -307,16 +320,28 @@
         },
 
         removeControl: function(id) {
-            this.controls = this.controls.filter(function(c) { return c.id !== id; });
-            delete this.controlValues[id];
+            var st = this.getDeskStore();
+            var filtered = st.controls.filter(function(c) { return c.id !== id; });
+            st.controls.length = 0;
+            for (var i = 0; i < filtered.length; i++) st.controls.push(filtered[i]);
+            delete st.values[id];
+            if (st.sig && st.sig.id === NetworkState.activeSignalId) {
+                this.controls = st.controls;
+                delete this.controlValues[id];
+            }
             SignalEvents.emit('control:removed', id);
-            SignalEvents.emit('state:changed');
+            SignalEvents.emit('state:persist');
+            if (!window.NetworkState || NetworkState.mode !== 'network') SignalEvents.emit('state:changed');
         },
 
         removeText: function(id) {
-            this.texts = this.texts.filter(function(t) { return t.id !== id; });
+            var st = this.getDeskStore();
+            var filtered = st.texts.filter(function(t) { return t.id !== id; });
+            st.texts.length = 0;
+            for (var i = 0; i < filtered.length; i++) st.texts.push(filtered[i]);
             SignalEvents.emit('text:removed', id);
-            SignalEvents.emit('state:changed');
+            SignalEvents.emit('state:persist');
+            if (!window.NetworkState || NetworkState.mode !== 'network') SignalEvents.emit('state:changed');
         }
     };
 

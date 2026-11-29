@@ -281,7 +281,7 @@
             if (act && this.mode === 'network') this.saveGlobalStateToSignal(act);
             return {
                 version: 2,
-                schemaVersion: 3,
+                schemaVersion: 4,
                 mode: this.mode,
                 activeLayoutTemplate: this.activeLayoutTemplate,
                 networkName: this.networkName,
