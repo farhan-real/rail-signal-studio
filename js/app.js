@@ -63,7 +63,7 @@
                 SignalRuntime.stop();
                 var cc = document.getElementById('creatorContent');
                 if (cc) cc.innerHTML = '';
-                if (NetworkState.signals.length === 0) {
+                if (!this._skipAutoNetLoad && NetworkState.signals.length === 0) {
                     var netDraft = SignalStorage.loadNetworkDraft();
                     if (netDraft) {
                         NetworkState.activeLayoutTemplate = netDraft.activeLayoutTemplate || 'active';
@@ -217,14 +217,18 @@
                         if (err) {
                             alert('Import error: ' + err.message);
                         } else if (isNet) {
+                            data.activeLayoutTemplate = data.activeLayoutTemplate || 'active';
+                            NetworkState.activeLayoutTemplate = data.activeLayoutTemplate;
                             NetworkState.loadNetwork(data);
-                            self.setMode('network');
+                            self._skipAutoNetLoad = true;
+                            try { self.setMode('network'); } finally { self._skipAutoNetLoad = false; }
+                            SignalStorage.saveNetworkDraft();
                         } else {
                             self.setMode('signal');
                             SignalState.load(data);
-                            self.updateHeaderTitle(data.name || 'Imported Signal');
                             presetSelect.value = '';
                         }
+                        fileIn.value = '';
                     });
                 }
             });
@@ -236,33 +240,46 @@
             var btnClose = document.getElementById('btnCloseLibrary');
             var btnSaveAs = document.getElementById('btnSaveAs');
             var nameInput = document.getElementById('signalNameInput');
+            var titleEl = document.getElementById('libraryModalTitle');
+            var secTitleEl = document.getElementById('librarySectionTitle');
             var self = this;
 
             btnOpen.addEventListener('click', function() {
-                nameInput.value = SignalState.name || '';
+                var isNet = (window.NetworkState && NetworkState.mode === 'network');
+                if (titleEl) titleEl.textContent = isNet ? 'Network Library' : 'Signal Library';
+                if (secTitleEl) secTitleEl.textContent = isNet ? 'Saved Networks' : 'Saved Signals';
+                nameInput.placeholder = isNet ? 'Network Name' : 'Signal Name';
+                nameInput.value = isNet ? (NetworkState.networkName || 'Rail Network') : (SignalState.name || '');
                 self.renderLibraryList();
                 modal.classList.add('open');
             });
 
-            btnCloseLibrary.addEventListener('click', function() {
+            btnClose.addEventListener('click', function() {
                 modal.classList.remove('open');
             });
 
             btnSaveAs.addEventListener('click', function() {
-                var n = nameInput.value.trim() || 'Custom Signal';
-                SignalStorage.saveNamed(n);
-                self.updateHeaderTitle(n);
-                self.renderLibraryList();
+                var isNet = (window.NetworkState && NetworkState.mode === 'network');
+                if (isNet) {
+                    var netName = nameInput.value.trim() || 'Rail Network';
+                    SignalStorage.saveNetworkNamed(netName);
+                    self.renderLibraryList();
+                } else {
+                    var n = nameInput.value.trim() || 'Custom Signal';
+                    SignalStorage.saveNamed(n);
+                    self.renderLibraryList();
+                }
             });
         },
 
         renderLibraryList: function() {
             var listEl = document.getElementById('savedSignalsList');
-            var catalog = SignalStorage.getCatalog();
+            var isNet = (window.NetworkState && NetworkState.mode === 'network');
+            var catalog = isNet ? SignalStorage.getNetworkCatalog() : SignalStorage.getCatalog();
             var self = this;
 
             if (catalog.length === 0) {
-                listEl.innerHTML = '<div style="color:var(--text-secondary);font-size:12px;">No signals saved yet.</div>';
+                listEl.innerHTML = '<div style="color:var(--text-secondary);font-size:12px;">' + (isNet ? 'No networks saved yet.' : 'No signals saved yet.') + '</div>';
                 return;
             }
 
@@ -284,12 +301,25 @@
             var loads = listEl.querySelectorAll('.btn-load-sig');
             for (var j = 0; j < loads.length; j++) {
                 loads[j].addEventListener('click', function() {
-                    var sData = SignalStorage.loadById(this.getAttribute('data-id'));
-                    if (sData) {
-                        SignalState.load(sData);
-                        self.updateHeaderTitle(sData.name || 'Saved Signal');
-                        document.getElementById('presetSelector').value = '';
-                        document.getElementById('libraryModal').classList.remove('open');
+                    var id = this.getAttribute('data-id');
+                    if (isNet) {
+                        var nData = SignalStorage.loadNetworkById(id);
+                        if (nData) {
+                            nData.activeLayoutTemplate = nData.activeLayoutTemplate || 'active';
+                            NetworkState.activeLayoutTemplate = nData.activeLayoutTemplate;
+                            NetworkState.loadNetwork(nData);
+                            self._skipAutoNetLoad = true;
+                            try { self.setMode('network'); } finally { self._skipAutoNetLoad = false; }
+                            SignalStorage.saveNetworkDraft();
+                            document.getElementById('libraryModal').classList.remove('open');
+                        }
+                    } else {
+                        var sData = SignalStorage.loadById(id);
+                        if (sData) {
+                            SignalState.load(sData);
+                            document.getElementById('presetSelector').value = '';
+                            document.getElementById('libraryModal').classList.remove('open');
+                        }
                     }
                 });
             }
@@ -297,7 +327,9 @@
             var dels = listEl.querySelectorAll('.btn-del-sig');
             for (var k = 0; k < dels.length; k++) {
                 dels[k].addEventListener('click', function() {
-                    SignalStorage.deleteById(this.getAttribute('data-id'));
+                    var id = this.getAttribute('data-id');
+                    if (isNet) SignalStorage.deleteNetworkById(id);
+                    else SignalStorage.deleteById(id);
                     self.renderLibraryList();
                 });
             }

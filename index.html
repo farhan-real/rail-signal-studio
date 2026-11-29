@@ -18,7 +18,6 @@
         <header class="app-header">
             <div class="brand">
                 <span class="brand-title">Rail Signal Studio</span>
-                <span id="signalTitleBadge" class="signal-title-badge">Indian MACLS</span>
             </div>
             <div class="header-actions">
                 <div class="mode-switch">
@@ -73,10 +72,20 @@
                         <option value="examplejump">Example: Jumps and Variables</option>
                     </optgroup>
                 </select>
-                <button id="btnOpenLibrary" class="header-btn" title="Saved Signals">Library</button>
-                <button id="btnQuickSave" class="header-btn" title="Save Signal">Save</button>
-                <button id="btnExport" class="header-btn" title="Export JSON">Export</button>
-                <button id="btnTriggerImport" class="header-btn" title="Import JSON">Import</button>
+                <div class="header-icon-group">
+                    <button id="btnOpenLibrary" class="header-btn header-icon-btn" title="Library (Saved Signals / Networks)">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    </button>
+                    <button id="btnQuickSave" class="header-btn header-icon-btn" title="Save Current">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    </button>
+                    <button id="btnExport" class="header-btn header-icon-btn" title="Export JSON">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                    <button id="btnTriggerImport" class="header-btn header-icon-btn" title="Import JSON">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    </button>
+                </div>
                 <input type="file" id="fileImporter" accept=".json" style="display:none">
             </div>
             <div class="header-toggles header-signal-only">
@@ -166,7 +175,7 @@
     <div id="libraryModal" class="modal-backdrop">
         <div class="modal-dialog">
             <div class="modal-header">
-                <h3>Signal Library</h3>
+                <h3 id="libraryModalTitle">Signal Library</h3>
                 <button id="btnCloseLibrary" class="drawer-close">&times;</button>
             </div>
             <div class="modal-body">
@@ -174,7 +183,7 @@
                     <input type="text" id="signalNameInput" class="form-input" placeholder="Signal Name" />
                     <button id="btnSaveAs" class="btn-primary">Save Current</button>
                 </div>
-                <div class="modal-section-title">Saved Signals</div>
+                <div id="librarySectionTitle" class="modal-section-title">Saved Signals</div>
                 <div id="savedSignalsList" class="saved-list"></div>
             </div>
         </div>

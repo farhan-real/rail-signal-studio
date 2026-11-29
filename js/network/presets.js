@@ -120,7 +120,7 @@
                         interlockScript: '%% Common Interlock\nmainloop {\n    if EmergencyStop is 1 {\n        S1.aspect DANGER; S2.aspect DANGER; S3.aspect DANGER; S4.aspect DANGER;\n    }\n}',
                         workspaces: [
                             {
-                                id: 'ws_1', name: 'Ops',
+                                id: 'ws_1', name: 'Dispatch',
                                 windows: [
                                     { id: 'win_map', type: 'trackmap', title: 'Track Layout Map', x: 0, y: 0, w: 64, h: 56 },
                                     { id: 'win_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 64, y: 0, w: 36, h: 56 },
@@ -129,14 +129,14 @@
                                 ]
                             },
                             {
-                                id: 'ws_2', name: 'Net',
+                                id: 'ws_2', name: 'Network',
                                 windows: [
                                     { id: 'win_net_map', type: 'trackmap', title: 'Track Layout Map', x: 0, y: 0, w: 56, h: 100 },
                                     { id: 'win_net', type: 'networkmanager', title: 'Network & Signals', x: 56, y: 0, w: 44, h: 100 }
                                 ]
                             },
                             {
-                                id: 'ws_3', name: 'Code',
+                                id: 'ws_3', name: 'Logic',
                                 windows: [
                                     { id: 'win_c_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 30, h: 56 },
                                     { id: 'win_c_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 30, h: 44 },
@@ -145,7 +145,7 @@
                                 ]
                             },
                             {
-                                id: 'ws_4', name: 'Build',
+                                id: 'ws_4', name: 'Designer',
                                 windows: [
                                     { id: 'win_b_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 36, h: 56 },
                                     { id: 'win_b_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 36, h: 44 },
@@ -206,7 +206,7 @@
                         interlockScript: '%% Individual Switch & Safety Interlocking\nmainloop {\n    if switch SW1 is NORMAL AND switch SW2 is NORMAL {\n        set MainHoldLed; unset LoopLed;\n    } elif switch SW1 is REVERSE AND switch SW2 is REVERSE {\n        set LoopLed; unset MainHoldLed;\n    } else {\n        unset MainHoldLed; unset LoopLed;\n    }\n    if EmergencyStop is 1 {\n        HOME_1.aspect DANGER; MAIN_ST.aspect DANGER; LOOP_ST.aspect DANGER; ADV_1.aspect DANGER;\n    }\n}',
                         workspaces: [
                             {
-                                id: 'ws_1', name: 'Ops',
+                                id: 'ws_1', name: 'Dispatch',
                                 windows: [
                                     { id: 'win_map', type: 'trackmap', title: 'Station VDU Map', x: 0, y: 0, w: 64, h: 54 },
                                     { id: 'win_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 64, y: 0, w: 36, h: 54 },
@@ -215,14 +215,14 @@
                                 ]
                             },
                             {
-                                id: 'ws_2', name: 'Net',
+                                id: 'ws_2', name: 'Network',
                                 windows: [
                                     { id: 'win_net_map', type: 'trackmap', title: 'Station VDU Map', x: 0, y: 0, w: 56, h: 100 },
                                     { id: 'win_net', type: 'networkmanager', title: 'Network & Signals', x: 56, y: 0, w: 44, h: 100 }
                                 ]
                             },
                             {
-                                id: 'ws_3', name: 'Code',
+                                id: 'ws_3', name: 'Logic',
                                 windows: [
                                     { id: 'win_c_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 30, h: 56 },
                                     { id: 'win_c_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 30, h: 44 },
@@ -231,7 +231,7 @@
                                 ]
                             },
                             {
-                                id: 'ws_4', name: 'Build',
+                                id: 'ws_4', name: 'Designer',
                                 windows: [
                                     { id: 'win_b_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 36, h: 56 },
                                     { id: 'win_b_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 36, h: 44 },
@@ -292,7 +292,7 @@
                         interlockScript: '%% Stellwerk (Individual Weichen Interlock)\nmainloop {\n    if EmergencyStop is 1 {\n        ESIG_A.aspect DANGER; ASIG_N1.aspect DANGER; ASIG_N2.aspect DANGER; BKSIG_4.aspect DANGER;\n    }\n}',
                         workspaces: [
                             {
-                                id: 'ws_1', name: 'Ops',
+                                id: 'ws_1', name: 'Dispatch',
                                 windows: [
                                     { id: 'win_map', type: 'trackmap', title: 'ESTW Track Map', x: 0, y: 0, w: 64, h: 54 },
                                     { id: 'win_sig', type: 'signalview', title: 'Signal Preview', target: 'active', x: 64, y: 0, w: 36, h: 54 },
@@ -301,14 +301,14 @@
                                 ]
                             },
                             {
-                                id: 'ws_2', name: 'Net',
+                                id: 'ws_2', name: 'Network',
                                 windows: [
                                     { id: 'win_net_map', type: 'trackmap', title: 'ESTW Track Map', x: 0, y: 0, w: 56, h: 100 },
                                     { id: 'win_net', type: 'networkmanager', title: 'Network & Signals', x: 56, y: 0, w: 44, h: 100 }
                                 ]
                             },
                             {
-                                id: 'ws_3', name: 'Code',
+                                id: 'ws_3', name: 'Logic',
                                 windows: [
                                     { id: 'win_c_sig', type: 'signalview', title: 'Signal Preview', target: 'active', x: 0, y: 0, w: 30, h: 56 },
                                     { id: 'win_c_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 30, h: 44 },
@@ -317,7 +317,7 @@
                                 ]
                             },
                             {
-                                id: 'ws_4', name: 'Build',
+                                id: 'ws_4', name: 'Designer',
                                 windows: [
                                     { id: 'win_b_sig', type: 'signalview', title: 'Signal Preview', target: 'active', x: 0, y: 0, w: 36, h: 56 },
                                     { id: 'win_b_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 36, h: 44 },
@@ -394,7 +394,7 @@
                         interlockScript: '%% Terminal Throat Interlock\nmainloop {\n    if switch SW1 is REVERSE { SHUNT_T.aspect DANGER; P1_BUF.aspect DANGER; P2_BUF.aspect DANGER; }\n    if EmergencyStop is 1 { TERM_IN.aspect DANGER; SHUNT_T.aspect DANGER; }\n}',
                         workspaces: [
                             {
-                                id: 'ws_1', name: 'Ops',
+                                id: 'ws_1', name: 'Dispatch',
                                 windows: [
                                     { id: 'win_map', type: 'trackmap', title: 'Terminal VDU Map', x: 0, y: 0, w: 64, h: 56 },
                                     { id: 'win_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 64, y: 0, w: 36, h: 56 },
@@ -403,14 +403,14 @@
                                 ]
                             },
                             {
-                                id: 'ws_2', name: 'Net',
+                                id: 'ws_2', name: 'Network',
                                 windows: [
                                     { id: 'win_net_map', type: 'trackmap', title: 'Terminal VDU Map', x: 0, y: 0, w: 56, h: 100 },
                                     { id: 'win_net', type: 'networkmanager', title: 'Network & Signals', x: 56, y: 0, w: 44, h: 100 }
                                 ]
                             },
                             {
-                                id: 'ws_3', name: 'Code',
+                                id: 'ws_3', name: 'Logic',
                                 windows: [
                                     { id: 'win_c_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 30, h: 56 },
                                     { id: 'win_c_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 30, h: 44 },
@@ -419,7 +419,7 @@
                                 ]
                             },
                             {
-                                id: 'ws_4', name: 'Build',
+                                id: 'ws_4', name: 'Designer',
                                 windows: [
                                     { id: 'win_b_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 36, h: 56 },
                                     { id: 'win_b_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 36, h: 44 },
@@ -479,7 +479,7 @@
                         interlockScript: '%% Individual Crossover Switch Protection\nmainloop {\n    if switch SW1 is REVERSE AND switch SW2 is NORMAL { UP_H.aspect DANGER; }\n    if switch SW2 is REVERSE AND switch SW1 is NORMAL { DN_H.aspect DANGER; }\n    if EmergencyStop is 1 { UP_H.aspect DANGER; UP_S.aspect DANGER; DN_H.aspect DANGER; DN_S.aspect DANGER; }\n}',
                         workspaces: [
                             {
-                                id: 'ws_1', name: 'Ops',
+                                id: 'ws_1', name: 'Dispatch',
                                 windows: [
                                     { id: 'win_map', type: 'trackmap', title: 'Crossover Map', x: 0, y: 0, w: 64, h: 56 },
                                     { id: 'win_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 64, y: 0, w: 36, h: 56 },
@@ -488,14 +488,14 @@
                                 ]
                             },
                             {
-                                id: 'ws_2', name: 'Net',
+                                id: 'ws_2', name: 'Network',
                                 windows: [
                                     { id: 'win_net_map', type: 'trackmap', title: 'Crossover Map', x: 0, y: 0, w: 56, h: 100 },
                                     { id: 'win_net', type: 'networkmanager', title: 'Network & Signals', x: 56, y: 0, w: 44, h: 100 }
                                 ]
                             },
                             {
-                                id: 'ws_3', name: 'Code',
+                                id: 'ws_3', name: 'Logic',
                                 windows: [
                                     { id: 'win_c_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 30, h: 56 },
                                     { id: 'win_c_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 30, h: 44 },
@@ -504,7 +504,7 @@
                                 ]
                             },
                             {
-                                id: 'ws_4', name: 'Build',
+                                id: 'ws_4', name: 'Designer',
                                 windows: [
                                     { id: 'win_b_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 36, h: 56 },
                                     { id: 'win_b_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 36, h: 44 },
@@ -552,7 +552,7 @@
                         interlockScript: '%% Metro Interlock\nmainloop {\n    if EmergencyStop is 1 { M1.aspect DANGER; M2.aspect DANGER; M3.aspect DANGER; }\n}',
                         workspaces: [
                             {
-                                id: 'ws_1', name: 'Ops',
+                                id: 'ws_1', name: 'Dispatch',
                                 windows: [
                                     { id: 'win_map', type: 'trackmap', title: 'Vertical Line Map', x: 0, y: 0, w: 42, h: 100 },
                                     { id: 'win_sig', type: 'signalview', title: 'Active Signal', target: 'active', x: 42, y: 0, w: 58, h: 52 },
@@ -561,14 +561,14 @@
                                 ]
                             },
                             {
-                                id: 'ws_2', name: 'Net',
+                                id: 'ws_2', name: 'Network',
                                 windows: [
                                     { id: 'win_net_map', type: 'trackmap', title: 'Vertical Line Map', x: 0, y: 0, w: 48, h: 100 },
                                     { id: 'win_net', type: 'networkmanager', title: 'Network & Trains', x: 48, y: 0, w: 52, h: 100 }
                                 ]
                             },
                             {
-                                id: 'ws_3', name: 'Code',
+                                id: 'ws_3', name: 'Logic',
                                 windows: [
                                     { id: 'win_c_sig', type: 'signalview', title: 'Active Signal', target: 'active', x: 0, y: 0, w: 30, h: 56 },
                                     { id: 'win_c_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 30, h: 44 },
@@ -577,7 +577,7 @@
                                 ]
                             },
                             {
-                                id: 'ws_4', name: 'Build',
+                                id: 'ws_4', name: 'Designer',
                                 windows: [
                                     { id: 'win_b_sig', type: 'signalview', title: 'Active Signal', target: 'active', x: 0, y: 0, w: 36, h: 56 },
                                     { id: 'win_b_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 36, h: 44 },

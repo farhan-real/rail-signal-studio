@@ -47,7 +47,13 @@
                     var b = document.createElement('button');
                     b.type = 'button';
                     b.className = 'ws-pill-btn' + (ws.id === NetworkState.activeWorkspaceId ? ' active' : '');
-                    b.textContent = (idx + 1) + ' Â· ' + ws.name;
+                    var idxSpan = document.createElement('span');
+                    idxSpan.className = 'ws-idx';
+                    idxSpan.textContent = String(idx + 1);
+                    var nameSpan = document.createElement('span');
+                    nameSpan.textContent = ws.name;
+                    b.appendChild(idxSpan);
+                    b.appendChild(nameSpan);
                     b.title = 'Workspace ' + (idx + 1) + ': ' + ws.name + ' (Alt+' + (idx + 1) + ')';
                     b.addEventListener('click', function() {
                         self.switchWorkspace(ws.id);

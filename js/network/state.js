@@ -50,10 +50,10 @@
                 { id: 'win_desk_a', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 38, y: 56, w: 62, h: 44 }
             ];
             return [
-                { id: 'ws_1', name: 'Ops', windows: ops },
+                { id: 'ws_1', name: 'Dispatch', windows: ops },
                 {
                     id: 'ws_2',
-                    name: 'Net',
+                    name: 'Network',
                     windows: [
                         { id: 'win_net_map', type: 'trackmap', title: 'Track Layout Map', x: 0, y: 0, w: 56, h: 100 },
                         { id: 'win_net_mgr', type: 'networkmanager', title: 'Network & Signals', x: 56, y: 0, w: 44, h: 100 }
@@ -61,7 +61,7 @@
                 },
                 {
                     id: 'ws_3',
-                    name: 'Code',
+                    name: 'Logic',
                     windows: [
                         { id: 'win_code_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 30, h: 56 },
                         { id: 'win_code_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 30, h: 44 },
@@ -71,7 +71,7 @@
                 },
                 {
                     id: 'ws_4',
-                    name: 'Build',
+                    name: 'Designer',
                     windows: [
                         { id: 'win_bld_sig', type: 'signalview', title: 'Signal View', target: 'active', x: 0, y: 0, w: 36, h: 56 },
                         { id: 'win_bld_desk', type: 'controldesk', title: 'Active Signal Desk', target: 'active', x: 0, y: 56, w: 36, h: 44 },
@@ -295,6 +295,7 @@
         loadNetwork: function(data) {
             this.initTemplates();
             if (!data) return;
+            if (data.activeLayoutTemplate) this.activeLayoutTemplate = data.activeLayoutTemplate;
             this.networkName = data.networkName || 'Rail Network';
             this.mapOrientation = data.mapOrientation || 'horizontal';
             this.interlockScript = data.interlockScript || '';

@@ -598,21 +598,22 @@ body.mode-network #wmDesktop { display: block !important; }
     gap: 2px;
     flex-shrink: 0;
 }
-.ws-pill-btn {
-    height: 26px;
-    padding: 0 11px;
-    border: none;
-    border-radius: 9999px;
-    background: transparent;
-    color: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-    transition: background 0.16s, color 0.16s, border-radius 0.14s var(--spring), transform 0.12s var(--spring);
+.ws-pill-btn {
+    height: 26px;
+    padding: 0 10px;
+    border: none;
+    outline: none;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.16s, color 0.16s, border-radius 0.14s var(--spring), transform 0.12s var(--spring);
 }
 .ws-pill-btn:hover {
     background: rgba(255, 255, 255, 0.08);
@@ -628,23 +629,64 @@ body.mode-network #wmDesktop { display: block !important; }
     border-radius: 9px;
     transform: scale(0.94);
 }
-.ws-add-btn {
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--text-primary);
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.14s, color 0.14s, transform 0.12s var(--spring);
+.ws-add-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    outline: none;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s, color 0.14s, transform 0.12s var(--spring);
 }
 .ws-add-btn:hover {
     background: var(--tonal-blue-bg);
     color: var(--accent);
+}
+
+/* Compact Header Icon Group & Workspace Index */
+.header-icon-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.header-icon-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 10px;
+    outline: none;
+}
+.header-icon-btn:hover {
+    border-radius: 9999px;
+}
+.header-icon-btn:active {
+    border-radius: 8px;
+    transform: scale(0.92);
+}
+.header-btn:focus,
+.tool-btn:focus,
+.console-btn:focus,
+.mode-btn:focus,
+.tab-btn:focus,
+.ws-pill-btn:focus,
+.ws-add-btn:focus {
+    outline: none;
+}
+.ws-idx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.72;
+}
+.ws-pill-btn.active .ws-idx {
+    opacity: 1;
+    font-weight: 800;
 }
