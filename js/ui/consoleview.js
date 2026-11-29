@@ -55,7 +55,7 @@
                 addCtrl('knob', { prefix: 'Knob', opts: { type: 'knob', states: ['0', '1', '2'], mode: 'half', defaultValue: 0 } });
             });
             document.getElementById('btnAddButton').addEventListener('click', function() {
-                addCtrl('button', { prefix: 'Btn', opts: { type: 'button', color: '#2f6fed', isToggle: false, defaultValue: 0 } });
+                addCtrl('button', { prefix: 'Btn', opts: { type: 'button', color: '#5e97f6', isToggle: false, defaultValue: 0 } });
             });
             document.getElementById('btnAddSwitch').addEventListener('click', function() {
                 addCtrl('switch', { prefix: 'Switch', opts: { type: 'switch', defaultValue: 0 } });

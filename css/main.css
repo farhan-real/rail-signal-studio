@@ -1,22 +1,32 @@
 :root {
     --bg-night: #000000;
-    --bg-panel: #0d0d0d;
-    --bg-header: #0a0a0a;
-    --bg-desk: #000000;
-    --bg-card: #141414;
-    --border-color: #262626;
-    --border-highlight: #3f3f46;
-    --text-primary: #f4f4f5;
-    --text-secondary: #a1a1aa;
-    --accent: #2563eb;
-    --accent-hover: #3b82f6;
-    --active-glow: #22c55e;
-    --danger-red: #ef4444;
-    --lever-red: #dc2626;
-    --lever-yellow: #d97706;
-    --lever-black: #27272a;
-    --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+    --bg-panel: rgba(20, 22, 28, 0.74);
+    --bg-header: rgba(18, 20, 26, 0.76);
+    --bg-desk: rgba(14, 16, 21, 0.78);
+    --bg-card: rgba(255, 255, 255, 0.045);
+    --border-color: rgba(255, 255, 255, 0.10);
+    --border-highlight: rgba(255, 255, 255, 0.22);
+    --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --glass-blur: blur(22px) saturate(165%);
+    --text-primary: #eef1f6;
+    --text-secondary: #9aa2b1;
+    --accent: #a8c7fa;
+    --accent-ink: #041e49;
+    --accent-hover: #c2d8fc;
+    --tonal-blue-bg: rgba(168, 199, 250, 0.14);
+    --tonal-green: #6dd58c;
+    --tonal-green-bg: rgba(109, 213, 140, 0.15);
+    --tonal-amber: #f6c478;
+    --tonal-amber-bg: rgba(246, 196, 120, 0.15);
+    --tonal-red: #f2b8b5;
+    --tonal-red-bg: rgba(242, 184, 181, 0.16);
+    --active-glow: #6dd58c;
+    --danger-red: #f2b8b5;
+    --lever-red: #e05252;
+    --lever-yellow: #e5a93b;
+    --lever-black: #242730;
+    --font-stack: "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --font-mono: "Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
 }
 
 * {
@@ -45,12 +55,19 @@ html, body {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+    background: #000000;
+    padding: 8px;
+    gap: 8px;
 }
 
 .app-header {
-    height: 44px;
-    background: #0a0a0a;
-    border-bottom: 1px solid #262626;
+    height: 46px;
+    background: var(--bg-header);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--glass-specular), 0 8px 24px rgba(0, 0, 0, 0.55);
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -69,20 +86,20 @@ html, body {
 
 .brand-title {
     font-weight: 700;
-    letter-spacing: 0.2px;
-    font-size: 13px;
-    color: #ffffff;
+    letter-spacing: -0.2px;
+    font-size: 13.5px;
+    color: #f8fafc;
     white-space: nowrap;
 }
 
 .signal-title-badge {
-    background: #141414;
-    border: 1px solid #262626;
-    padding: 2px 8px;
-    border-radius: 3px;
+    background: var(--tonal-blue-bg);
+    border: 1px solid rgba(168, 199, 250, 0.25);
+    padding: 3px 10px;
+    border-radius: 9999px;
     font-size: 11px;
     font-weight: 600;
-    color: #60a5fa;
+    color: var(--accent);
     max-width: 180px;
     white-space: nowrap;
     overflow: hidden;
@@ -90,10 +107,10 @@ html, body {
 }
 
 .aspect-badge {
-    background: #141414;
-    border: 1px solid #262626;
-    padding: 2px 8px;
-    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-color);
+    padding: 3px 10px;
+    border-radius: 9999px;
     font-size: 11px;
     font-weight: 700;
     font-family: var(--font-mono);
@@ -102,9 +119,9 @@ html, body {
 }
 
 .aspect-badge.active {
-    border-color: #166534;
-    background: #052e16;
-    color: #4ade80;
+    border-color: rgba(109, 213, 140, 0.35);
+    background: var(--tonal-green-bg);
+    color: var(--tonal-green);
 }
 
 .header-actions {
@@ -130,53 +147,56 @@ html, body {
 }
 
 .header-select {
-    background: #141414;
-    border: 1px solid #262626;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid var(--border-color);
     color: var(--text-primary);
-    border-radius: 3px;
-    padding: 4px 8px;
+    border-radius: 9999px;
+    padding: 5px 12px;
     font-size: 12px;
+    font-weight: 500;
     outline: none;
     cursor: pointer;
     flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
 }
 
 .header-btn, .tool-btn, .console-btn, .btn-primary {
-    background: #161616;
-    border: 1px solid #2a2a2a;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-color);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     color: var(--text-primary);
-    border-radius: 3px;
-    padding: 4px 9px;
+    border-radius: 9999px;
+    padding: 5px 12px;
     cursor: pointer;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.12s, border-color 0.12s;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 .header-btn:hover, .tool-btn:hover, .console-btn:hover {
-    background: #222222;
-    border-color: #3f3f46;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--border-highlight);
 }
 
 .btn-primary {
-    background: #2563eb;
-    border-color: #2563eb;
-    color: #ffffff;
-    font-weight: 600;
+    background: var(--accent);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--accent-ink);
+    font-weight: 700;
 }
 
 .btn-primary:hover {
-    background: #1d4ed8;
-    border-color: #1d4ed8;
+    background: var(--accent-hover);
+    border-color: rgba(255, 255, 255, 0.35);
 }
 
 .header-tool-btn {
-    padding: 5px 8px;
+    padding: 6px 11px;
 }
 
 .icon-svg {
@@ -187,9 +207,9 @@ html, body {
 
 .mode-switch {
     display: inline-flex;
-    background: #000000;
-    border: 1px solid #262626;
-    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--border-color);
+    border-radius: 9999px;
     padding: 2px;
     gap: 2px;
     flex-shrink: 0;
@@ -201,15 +221,17 @@ html, body {
     color: var(--text-secondary);
     font-size: 11px;
     font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 2px;
+    padding: 4px 11px;
+    border-radius: 9999px;
     cursor: pointer;
     white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
 }
 
 .mode-btn.active {
     background: var(--accent);
-    color: #ffffff;
+    color: var(--accent-ink);
+    font-weight: 700;
 }
 
 .wm-dropdown-wrap {
@@ -219,15 +241,18 @@ html, body {
 
 .wm-dropdown-menu {
     position: fixed;
-    background: #111111;
-    border: 1px solid #333333;
-    border-radius: 3px;
-    padding: 4px;
+    background: rgba(22, 24, 31, 0.84);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-highlight);
+    box-shadow: var(--glass-specular), 0 12px 32px rgba(0, 0, 0, 0.7);
+    border-radius: 14px;
+    padding: 6px;
     display: none;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     z-index: 1500;
-    min-width: 175px;
+    min-width: 185px;
 }
 
 .wm-dropdown-menu.open { display: flex; }
@@ -237,16 +262,17 @@ html, body {
     border: 1px solid transparent;
     color: var(--text-primary);
     text-align: left;
-    padding: 5px 8px;
+    padding: 7px 11px;
     font-size: 12px;
     font-weight: 500;
-    border-radius: 2px;
+    border-radius: 9px;
     cursor: pointer;
+    transition: background 0.12s;
 }
 
 .wm-dropdown-item:hover {
-    background: var(--accent);
-    color: #ffffff;
+    background: var(--tonal-blue-bg);
+    color: var(--accent);
 }
 
 .header-network-only { display: none !important; }
@@ -267,19 +293,24 @@ body.mode-network #wmDesktop { display: block !important; }
 }
 
 @media (max-width: 680px) {
+    .app-container {
+        padding: 4px;
+        gap: 4px;
+    }
     .app-header {
-        height: 44px;
+        height: 42px;
         padding: 0 8px;
         gap: 6px;
+        border-radius: 12px;
     }
     .brand-title {
-        font-size: 13px;
+        font-size: 12.5px;
     }
     .signal-title-badge {
         display: none;
     }
     .header-btn {
-        padding: 4px 7px;
+        padding: 4px 9px;
         font-size: 11px;
     }
     .header-tool-btn {
@@ -288,7 +319,7 @@ body.mode-network #wmDesktop { display: block !important; }
     .header-select {
         max-width: 110px;
         font-size: 11px;
-        padding: 4px 6px;
+        padding: 4px 8px;
     }
 }
 
@@ -298,36 +329,57 @@ body.mode-network #wmDesktop { display: block !important; }
     }
 }
 
-/* Clean Action Colors */
-#btnQuickSave {
-    background: #052e16;
-    border-color: #166534;
-    color: #4ade80;
-}
-#btnQuickSave:hover {
-    background: #14532d;
-}
-#btnOpenLibrary {
-    background: #1f1606;
-    border-color: #78350f;
-    color: #fbbf24;
-}
-#btnOpenLibrary:hover {
-    background: #451a03;
-}
-#btnCompileScript {
-    background: #16a34a;
-    border-color: #16a34a;
-    color: #ffffff;
-}
-#btnCompileScript:hover {
-    background: #15803d;
-}
-#btnAddSection {
-    background: #1e1b4b;
-    border-color: #3730a3;
-    color: #a5b4fc;
-}
-#btnAddSection:hover {
-    background: #312e81;
+/* Material Expressive Action Pills & Modern Scrollbars */
+.header-select option,
+.form-select option,
+.wm-target-select option {
+    background: #14161c;
+    color: #eef1f6;
+}
+#btnQuickSave {
+    background: var(--tonal-green-bg);
+    border-color: rgba(109, 213, 140, 0.30);
+    color: var(--tonal-green);
+}
+#btnQuickSave:hover {
+    background: rgba(109, 213, 140, 0.24);
+}
+#btnOpenLibrary {
+    background: var(--tonal-amber-bg);
+    border-color: rgba(246, 196, 120, 0.30);
+    color: var(--tonal-amber);
+}
+#btnOpenLibrary:hover {
+    background: rgba(246, 196, 120, 0.24);
+}
+#btnCompileScript {
+    background: var(--tonal-green);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #072711;
+    font-weight: 700;
+}
+#btnCompileScript:hover {
+    background: #84e09f;
+}
+#btnAddSection {
+    background: rgba(208, 188, 255, 0.14);
+    border-color: rgba(208, 188, 255, 0.28);
+    color: #d0bcff;
+}
+#btnAddSection:hover {
+    background: rgba(208, 188, 255, 0.24);
+}
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.28);
 }

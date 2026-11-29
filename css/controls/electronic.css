@@ -4,8 +4,8 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: #1c1c1c;
-    border: 1px solid #333333;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -15,11 +15,11 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 1px solid #000000;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.06s;
+    transition: transform 0.08s;
 }
 .button-item:active .button-cap,
 .button-item.button-pressed .button-cap {
@@ -33,11 +33,11 @@
 /* Industrial Toggle Switch */
 .switch-item { min-width: 66px; }
 .switch-plate {
-    width: 32px;
+    width: 34px;
     height: 52px;
-    background: #1c1c1c;
-    border: 1px solid #333333;
-    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
     position: relative;
     display: flex;
     align-items: center;
@@ -57,9 +57,9 @@
 .switch-well {
     width: 10px;
     height: 28px;
-    background: #050505;
-    border: 1px solid #27272a;
-    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
     position: relative;
     display: flex;
     justify-content: center;
@@ -68,14 +68,14 @@
     position: absolute;
     width: 8px;
     height: 18px;
-    background: #71717a;
-    border: 1px solid #27272a;
-    border-radius: 2px;
-    transition: transform 0.1s ease-out;
+    background: #8e96a4;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 9999px;
+    transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1), background 0.14s;
 }
 .switch-item.switch-on .switch-bat {
     transform: translateY(-5px);
-    background: #f4f4f5;
+    background: var(--tonal-green);
 }
 .switch-item.switch-off .switch-bat {
     transform: translateY(14px);
@@ -83,7 +83,7 @@
 .switch-meta { margin-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .switch-label { font-size: 11px; font-weight: 600; color: var(--text-primary); }
 .switch-state { font-size: 9px; font-weight: 600; color: var(--text-secondary); }
-.switch-item.switch-on .switch-state { color: #22c55e; }
+.switch-item.switch-on .switch-state { color: var(--tonal-green); }
 
 /* Optical Panel Indicator LED */
 .led-item { min-width: 66px; cursor: default; }
@@ -100,8 +100,8 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: #1c1c1c;
-    border: 1px solid #333333;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -116,11 +116,11 @@
 }
 .led-lens.is-off {
     background: var(--led-off, #1f1010);
-    border: 1px solid #262626;
+    border: 1px solid rgba(255, 255, 255, 0.10);
 }
 .led-lens.is-lit {
-    background: var(--led-on, #ef4444);
-    border: 1px solid #ffffff;
+    background: var(--led-on, #f2b8b5);
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
 }
 .led-reflection {
     display: none;
@@ -142,4 +142,4 @@
     outline: none;
     text-align: center;
 }
-.text-content:focus { background: #050505; border-color: var(--border-highlight); }
+.text-content:focus { background: rgba(0, 0, 0, 0.55); border-color: var(--accent); border-radius: 6px; }

@@ -5,7 +5,7 @@
         renderButton: function(ctrl) {
             var id = ctrl.id;
             var label = ctrl.label || id;
-            var color = ctrl.color || '#2f6fed';
+            var color = ctrl.color || '#5e97f6';
             var currentVal = SignalState.getControlValue(id) || 0;
             var activeClass = currentVal === 1 ? 'button-pressed' : '';
 

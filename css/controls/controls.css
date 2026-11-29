@@ -3,7 +3,8 @@
     flex: 1;
     position: relative;
     overflow: auto;
-    background-color: #000000;
+    background-color: rgba(0, 0, 0, 0.72);
+    border-radius: 0 0 15px 15px;
     touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 24px;
@@ -35,22 +36,24 @@
     z-index: 500 !important;
 }
 .draggable-wrapper.move-active .console-item {
-    border: 1px dashed #3b82f6;
-    background: #141414;
+    border: 1.5px dashed var(--accent);
+    background: var(--tonal-blue-bg);
 }
 
 /* 2D Live Grid Snap Coordinates Badge */
 .snap-coord-badge {
     position: absolute;
-    bottom: -20px;
-    background: var(--bg-panel);
+    bottom: -22px;
+    background: rgba(20, 22, 29, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-highlight);
-    color: var(--text-primary);
+    color: var(--accent);
     font-size: 9px;
     font-family: var(--font-mono);
-    font-weight: 600;
-    padding: 1px 5px;
-    border-radius: 2px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 9999px;
     pointer-events: none;
     white-space: nowrap;
     z-index: 200;
@@ -59,16 +62,16 @@
 /* Control Options Anchor Dot */
 .control-dot {
     position: absolute;
-    top: -4px;
-    right: -4px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #3f3f46;
-    border: 1.5px solid #71717a;
+    top: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
     cursor: pointer;
     z-index: 25;
-    transition: background 0.12s, border-color 0.12s;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
     touch-action: manipulation;
 }
 .control-dot::after {
@@ -80,24 +83,28 @@
     bottom: -10px;
 }
 .control-dot:hover {
-    background: var(--accent-hover);
-    border-color: #93b4d8;
+    background: var(--accent);
+    border-color: #ffffff;
+    transform: scale(1.15);
 }
 
 /* Floating Control Dot Menu */
 .control-dot-menu {
     position: absolute;
-    top: 12px;
+    top: 14px;
     right: -4px;
-    background: #111111;
-    border: 1px solid #333333;
-    border-radius: 3px;
-    padding: 5px;
+    background: rgba(22, 24, 31, 0.88);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-highlight);
+    box-shadow: var(--glass-specular), 0 10px 28px rgba(0, 0, 0, 0.65);
+    border-radius: 14px;
+    padding: 7px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     z-index: 1000;
-    min-width: 140px;
+    min-width: 148px;
 }
 .control-dot-menu.align-left {
     right: auto;
@@ -106,20 +113,20 @@
 .cmenu-row { display: flex; gap: 4px; align-items: center; }
 .cmenu-btn {
     flex: 1;
-    background: #1a1a1a;
-    border: 1px solid #2a2a2a;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     color: var(--text-primary);
-    border-radius: 2px;
-    padding: 4px 7px;
+    border-radius: 9999px;
+    padding: 5px 9px;
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     text-align: center;
-    transition: background 0.1s, border-color 0.1s;
+    transition: background 0.12s;
 }
-.cmenu-btn:hover { background: #2d323b; border-color: var(--border-highlight); }
-.cmenu-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-.cmenu-btn.btn-danger:hover { background: #a83232; border-color: #a83232; color: #ffffff; }
+.cmenu-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--border-highlight); }
+.cmenu-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+.cmenu-btn.btn-danger:hover { background: var(--tonal-red-bg); border-color: rgba(242, 184, 181, 0.35); color: var(--tonal-red); }
 
 .cmenu-panel {
     border-top: 1px solid var(--border-color);
@@ -131,11 +138,11 @@
 }
 .cmenu-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); }
 .cmenu-input {
-    background: #050505;
-    border: 1px solid #2a2a2a;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--text-primary);
-    border-radius: 2px;
-    padding: 4px 6px;
+    border-radius: 8px;
+    padding: 5px 8px;
     font-size: 11px;
     outline: none;
 }
