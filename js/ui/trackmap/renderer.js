@@ -298,9 +298,11 @@
                 out += '<g class="tm-switch-btn" data-switch-id="' + sw.id + '" style="cursor:pointer;" pointer-events="all">';
                 out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="22" fill="rgba(0,0,0,0.001)"/>';
                 if (blade) {
-                    out += '  <line x1="' + blade.x1 + '" y1="' + blade.y1 + '" x2="' + blade.x2 + '" y2="' + blade.y2 + '" stroke="' + bladeCol + '" stroke-width="6" stroke-linecap="butt"/>';
+                    out += '  <line x1="' + blade.x1 + '" y1="' + blade.y1 + '" x2="' + blade.x2 + '" y2="' + blade.y2 + '" stroke="#07080d" stroke-width="9" stroke-linecap="round"/>';
+                    out += '  <line x1="' + blade.x1 + '" y1="' + blade.y1 + '" x2="' + blade.x2 + '" y2="' + blade.y2 + '" stroke="' + bladeCol + '" stroke-width="5.5" stroke-linecap="butt"/>';
                 }
-                out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="3.2" fill="#ffffff"/>';
+                out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="5.5" fill="#0d0e14" stroke="' + bladeCol + '" stroke-width="1.8"/>';
+                out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="2.4" fill="#ffffff"/>';
                 out += '  <text x="' + swPos.x.toFixed(1) + '" y="' + swPos.y.toFixed(1) + '" fill="' + bladeCol + '" font-size="8.5" font-weight="700" text-anchor="' + swPos.anchor + '" paint-order="stroke" stroke="#000000" stroke-width="2.5" stroke-linejoin="round">' + swText + '</text>';
                 out += '</g>';
             }
@@ -368,6 +370,22 @@
                 out += '</g>';
             }
 
+            var trainRenderList = [];
+            for (var t = 0; t < NetworkState.trains.length; t++) {
+                var tr = NetworkState.trains[t];
+                var tBlk = NetworkTopology.getBlock(tr.blockId);
+                var ptsT = tBlk ? this.getBlockPolyline(tBlk, isVert) : null;
+                if (!ptsT) continue;
+                var tp = this.evalBlockAt(ptsT, tr.offset || 0.5);
+                var deg = (tp.angle * 180 / Math.PI) + (tr.direction === -1 ? 180 : 0);
+                var ux = Math.cos(tp.angle), uy = Math.sin(tp.angle);
+                if (ux < 0) { ux = -ux; uy = -uy; }
+                var halfBoxY = Math.abs(19 * uy) + Math.abs(9 * ux);
+                var halfBoxX = Math.abs(19 * ux) + Math.abs(9 * uy);
+                placedBoxes.push({ x1: tp.x - halfBoxX, y1: tp.y - halfBoxY, x2: tp.x + halfBoxX, y2: tp.y + halfBoxY });
+                trainRenderList.push({ tr: tr, tp: tp, deg: deg, ux: ux, uy: uy, halfBoxY: halfBoxY });
+            }
+
             out += '</g><g class="tm-layer-block-labels" pointer-events="none">';
             blockLabelQueue.sort(function(a, b) { return a.priority - b.priority; });
             for (var bl = 0; bl < blockLabelQueue.length; bl++) {
@@ -401,21 +419,11 @@
 
             out += '</g><g class="tm-layer-trains">';
 
-            for (var t = 0; t < NetworkState.trains.length; t++) {
-                var tr = NetworkState.trains[t];
-                var tBlk = NetworkTopology.getBlock(tr.blockId);
-                var ptsT = tBlk ? this.getBlockPolyline(tBlk, isVert) : null;
-                if (!ptsT) continue;
-                var tp = this.evalBlockAt(ptsT, tr.offset || 0.5);
-                var deg = (tp.angle * 180 / Math.PI) + (tr.direction === -1 ? 180 : 0);
+            for (var trIdx = 0; trIdx < trainRenderList.length; trIdx++) {
+                var td = trainRenderList[trIdx];
+                var tr = td.tr, tp = td.tp, deg = td.deg, ux = td.ux, uy = td.uy, halfBoxY = td.halfBoxY;
                 var selRing = tr.id === selectedTrainId ? 'stroke="#ffffff" stroke-width="2.2"' : 'stroke="#0f172a" stroke-width="1.5"';
                 var trLabel = tr.id + (tr.heldBySignal ? ' [HOLD]' : (' ' + (tr.maxSpeed !== undefined ? tr.maxSpeed + 'k' : '')));
-
-                var ux = Math.cos(tp.angle), uy = Math.sin(tp.angle);
-                if (ux < 0) { ux = -ux; uy = -uy; }
-                var halfBoxY = Math.abs(19 * uy) + Math.abs(9 * ux);
-                var halfBoxX = Math.abs(19 * ux) + Math.abs(9 * uy);
-                placedBoxes.push({ x1: tp.x - halfBoxX, y1: tp.y - halfBoxY, x2: tp.x + halfBoxX, y2: tp.y + halfBoxY });
 
                 var trCands = [];
                 if (Math.abs(uy) < 0.15) {

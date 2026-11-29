@@ -105,6 +105,13 @@
             return { action: 'MOVE', maxSpeed: cmd.maxSpeed !== undefined ? cmd.maxSpeed : 80 };
         },
 
+        getSwitchStopMargin: function(blk) {
+            var nFrom = blk ? NetworkTopology.getNode(blk.fromNode) : null;
+            var nTo = blk ? NetworkTopology.getNode(blk.toNode) : null;
+            var blkLen = (nFrom && nTo) ? Math.hypot(nTo.x - nFrom.x, nTo.y - nFrom.y) : 240;
+            return Math.min(0.35, Math.max(0.12, 44 / Math.max(90, blkLen)));
+        },
+
         getStopOffsetForSignal: function(sig) {
             return sig.direction === 1
                 ? Math.max(0.08, (sig.pos || 0.85) - 0.11)
@@ -122,9 +129,7 @@
             var exitNode = dir === 1 ? blk.toNode : blk.fromNode;
             var sw = NetworkTopology.getSwitchAtNode(exitNode);
             if (sw) {
-                var nFrom = NetworkTopology.getNode(blk.fromNode), nTo = NetworkTopology.getNode(blk.toNode);
-                var blkLen = (nFrom && nTo) ? Math.hypot(nTo.x - nFrom.x, nTo.y - nFrom.y) : 240;
-                var margin = Math.min(0.24, Math.max(0.10, 24 / Math.max(60, blkLen)));
+                var margin = this.getSwitchStopMargin(blk);
                 var swOff = dir === 1 ? (1 - margin) : margin;
                 if ((dir === 1 && fromOffset < swOff - 0.02) || (dir === -1 && fromOffset > swOff + 0.02)) {
                     return { type: 'switch', sw: sw, offset: swOff };
@@ -278,7 +283,8 @@
                 NetworkState.log(trn.id + ' reversed to ' + prevSig.signal.id + ' on ' + prevBlk.id);
             } else {
                 var sw = NetworkTopology.getSwitchAtNode(backNode);
-                trn.offset = sw ? (prevFaceDir === 1 ? 0.90 : 0.10) : (prevFaceDir === 1 ? 0.85 : 0.15);
+                var revMargin = sw ? this.getSwitchStopMargin(prevBlk) : 0.15;
+                trn.offset = (prevFaceDir === 1) ? (1 - revMargin) : revMargin;
                 NetworkState.log(trn.id + ' reversed into ' + prevBlk.id);
             }
             this.recomputeOccupancy();
