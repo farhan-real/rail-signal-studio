@@ -23,9 +23,9 @@
             var html = '';
             html += '<div style="display:flex; gap:6px; margin-bottom:10px;">';
             html += '  <button id="btnAddLampStandard" class="tool-btn" style="flex:1;">+ Add Lamp</button>';
-            html += '  <button id="btnQuickRed" class="tool-btn" style="color:#ff4d4d;">+ Red</button>';
-            html += '  <button id="btnQuickYellow" class="tool-btn" style="color:#ffcc00;">+ Yellow</button>';
-            html += '  <button id="btnQuickGreen" class="tool-btn" style="color:#33ff77;">+ Green</button>';
+            html += '  <button id="btnQuickRed" class="tool-btn" style="color:#d45b5b;">+ Red</button>';
+            html += '  <button id="btnQuickYellow" class="tool-btn" style="color:#d4a238;">+ Yellow</button>';
+            html += '  <button id="btnQuickGreen" class="tool-btn" style="color:#52a673;">+ Green</button>';
             html += '</div>';
 
             if (!SignalState.lamps || SignalState.lamps.length === 0) {

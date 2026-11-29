@@ -182,15 +182,12 @@
                 for (var p = 1; p < drawPts.length; p++) dDraw += ' L ' + drawPts[p].x + ' ' + drawPts[p].y;
 
                 var isUnlined = !!unlined[blk.id];
-                var stroke = blk.occupied ? '#ef4444' : (blk.lockedByRoute ? '#10b981' : (isUnlined ? '#273145' : '#38bdf8'));
+                var stroke = blk.occupied ? '#e04848' : (blk.lockedByRoute ? '#27ae60' : (isUnlined ? '#2d3442' : '#4b8fe2'));
                 var width = isUnlined ? 3.5 : 5;
-                var glow = blk.occupied
-                    ? 'filter:drop-shadow(0 0 6px rgba(239,68,68,0.85));'
-                    : (blk.lockedByRoute ? 'filter:drop-shadow(0 0 5px rgba(16,185,129,0.75));' : '');
 
                 out += '<path class="tm-block-hit" data-block-id="' + blk.id + '" d="' + dHit + '" stroke="transparent" stroke-width="24" fill="none" style="cursor:pointer;"/>';
-                out += '<path d="' + dDraw + '" stroke="#0b101b" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
-                out += '<path d="' + dDraw + '" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linejoin="miter" stroke-linecap="butt" fill="none" style="' + glow + '" pointer-events="none"/>';
+                out += '<path d="' + dDraw + '" stroke="#0a0c10" stroke-width="10" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
+                out += '<path d="' + dDraw + '" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
 
                 var mid = this.evalBlockAt(basePts, 0.45);
                 var lblY = mid.y + (isVert ? 0 : 18);
@@ -248,10 +245,10 @@
 
                 out += '<g class="tm-signal-btn" data-signal-id="' + sig.id + '" style="cursor:pointer;">';
                 out += '  <line x1="' + pos.x + '" y1="' + pos.y + '" x2="' + sx + '" y2="' + sy + '" stroke="#475569" stroke-width="2"/>';
-                out += '  <rect x="' + (sx - pillW / 2) + '" y="' + (sy - pillH / 2) + '" width="' + pillW + '" height="' + pillH + '" rx="8" fill="#090b10" stroke="' + (isAct ? '#3b82f6' : '#64748b') + '" stroke-width="' + (isAct ? '2.2' : '1.6') + '"/>';
+                out += '  <rect x="' + (sx - pillW / 2) + '" y="' + (sy - pillH / 2) + '" width="' + pillW + '" height="' + pillH + '" rx="4" fill="#12151a" stroke="' + (isAct ? '#4b8fe2' : '#5c6678') + '" stroke-width="' + (isAct ? '2' : '1.4') + '"/>';
                 for (var lc = 0; lc < litCols.length; lc++) {
                     var lx = sx - ((litCols.length - 1) * 5) + lc * 10;
-                    out += '  <circle cx="' + lx + '" cy="' + sy + '" r="3.8" fill="' + litCols[lc] + '" style="filter:drop-shadow(0 0 4px ' + litCols[lc] + ');"/>';
+                    out += '  <circle cx="' + lx + '" cy="' + sy + '" r="3.6" fill="' + litCols[lc] + '"/>';
                 }
                 if (sig.matrix && sig.matrix.lit && sig.matrix.text) {
                     out += '  <rect x="' + (sx + pillW / 2 + 2) + '" y="' + (sy - 7) + '" width="14" height="14" rx="2" fill="#0f172a" stroke="#e2e8f0" stroke-width="1"/>';

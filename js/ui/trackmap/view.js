@@ -57,7 +57,7 @@
                 '<button class="tool-btn tm-t-next">Step &rarr;</button>' +
                 '<button class="tool-btn tm-t-rev">Reverse</button>' +
                 '<button class="tool-btn tm-t-ren">Rename</button>' +
-                '<button class="tool-btn tm-t-del" style="color:#f87171;">Remove</button>';
+                '<button class="tool-btn tm-t-del" style="color:#d45b5b;">Remove</button>';
             var trainInfoEl = trainPop.querySelector('.tm-t-info');
             trainPop.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
             trainPop.querySelector('.tm-t-prev').addEventListener('click', function(e) {

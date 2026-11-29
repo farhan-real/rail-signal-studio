@@ -85,11 +85,11 @@
                 var secCount = (this.textarea.value.match(/^\s*%%/gm) || []).length;
                 var aspCount = (SignalRuntime.ast && SignalRuntime.ast.aspectList) ? SignalRuntime.ast.aspectList.length : 0;
                 this.status.textContent = 'Syntax Valid. Sections: ' + secCount + ' | Aspects: ' + aspCount;
-                this.status.style.color = '#8c97ad';
+                this.status.style.color = '#8a919e';
             } else {
                 var first = res.errors[0];
                 this.status.textContent = 'Line ' + first.line + ': ' + first.message;
-                this.status.style.color = '#ff5555';
+                this.status.style.color = '#d45b5b';
             }
         },
 
@@ -218,7 +218,7 @@
                 this.runLinter();
             } catch (err) {
                 this.status.textContent = 'Error: ' + err.message;
-                this.status.style.color = '#ff4444';
+                this.status.style.color = '#d45b5b';
             }
         },
 

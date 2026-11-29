@@ -4,9 +4,9 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background-color: #080a0f;
+    background-color: #0e1013;
     background-image:
-        radial-gradient(rgba(46, 104, 248, 0.12) 1px, transparent 1px);
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
     background-size: 24px 24px;
     min-height: 0;
 }
@@ -14,25 +14,30 @@
 .wm-window {
     position: absolute;
     background: var(--bg-panel);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border: 1px solid #2d333e;
+    border-radius: 4px;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
     overflow: hidden;
     min-width: 180px;
     min-height: 120px;
-    transition: box-shadow 0.15s, border-color 0.15s;
+    transition: border-color 0.12s;
 }
 
 .wm-window.is-focused {
-    border-color: #3f558a;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(46, 104, 248, 0.35);
+    border-color: #4c566a;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.wm-window.is-focused .wm-titlebar {
+    background: #1f242d;
+    border-bottom-color: #363d4b;
 }
 
 .wm-window.is-minimized {
-    height: 34px !important;
-    min-height: 34px !important;
+    height: 32px !important;
+    min-height: 32px !important;
 }
 
 .wm-window.is-minimized .wm-body,
@@ -41,8 +46,8 @@
 }
 
 .wm-titlebar {
-    height: 34px;
-    background: #111521;
+    height: 32px;
+    background: #15181e;
     border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
@@ -65,16 +70,12 @@
 }
 
 .wm-title-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex-shrink: 0;
+    display: none;
 }
 
 .wm-title-text {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -82,12 +83,12 @@
 }
 
 .wm-target-select {
-    background: #1a2030;
+    background: #23262c;
     border: 1px solid var(--border-color);
-    color: #93c5fd;
+    color: var(--text-primary);
     font-size: 10px;
-    font-weight: 600;
-    border-radius: 4px;
+    font-weight: 500;
+    border-radius: 3px;
     padding: 2px 5px;
     max-width: 130px;
     outline: none;
@@ -104,7 +105,7 @@
 .wm-btn {
     width: 22px;
     height: 22px;
-    border-radius: 4px;
+    border-radius: 3px;
     border: 1px solid transparent;
     background: transparent;
     color: var(--text-secondary);
@@ -116,13 +117,14 @@
 }
 
 .wm-btn:hover {
-    background: #232a3e;
+    background: #2a2e36;
     color: var(--text-primary);
     border-color: var(--border-color);
 }
 
 .wm-btn-close:hover {
-    background: #b91c1c;
+    background: #a83232;
+    border-color: #a83232;
     color: #ffffff;
 }
 
@@ -151,44 +153,42 @@
 
 .wm-snap-preview {
     position: absolute;
-    background: rgba(46, 104, 248, 0.18);
-    border: 2px solid rgba(96, 165, 250, 0.85);
-    border-radius: 8px;
+    background: rgba(47, 111, 237, 0.16);
+    border: 1.5px solid var(--accent-hover);
+    border-radius: 4px;
     pointer-events: none;
     z-index: 900;
     display: none;
-    transition: all 0.1s ease;
 }
 
 .wm-snap-guide {
     position: absolute;
-    background: rgba(59, 130, 246, 0.85);
-    box-shadow: 0 0 8px rgba(59, 130, 246, 0.9);
+    background: var(--accent-hover);
     pointer-events: none;
     z-index: 950;
 }
 
 .wm-snap-popover {
     position: fixed;
-    background: #141926;
+    background: var(--bg-panel);
     border: 1px solid var(--border-highlight);
-    border-radius: 6px;
-    padding: 8px;
+    border-radius: 3px;
+    padding: 6px;
     display: grid;
     grid-template-columns: repeat(3, 44px);
     gap: 4px;
     z-index: 1200;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .wm-snap-tile-btn {
-    background: #1c2334;
+    background: #23262c;
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
-    border-radius: 4px;
+    border-radius: 2px;
     padding: 6px 3px;
     font-size: 9px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     text-align: center;
 }

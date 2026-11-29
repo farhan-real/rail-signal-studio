@@ -39,7 +39,7 @@
             var render = function() {
                 var html = '';
                 if (activeTab === 'signals') {
-                    html += '<div class="net-card" style="border-color:#2e68f8;">';
+                    html += '<div class="net-card" style="border-color:var(--accent);">';
                     html += '  <div class="net-card-row"><strong>+ Add Signal to Network</strong></div>';
                     html += '  <div class="form-row-2">';
                     html += '    <input class="form-input nm-new-id" placeholder="Signal ID (e.g. S5)" value="SIG_' + (NetworkState.signals.length + 1) + '"/>';
@@ -66,7 +66,7 @@
                         html += '    <button class="tool-btn nm-sel-sig" data-id="' + s.id + '">Select</button>';
                         html += '    <button class="tool-btn nm-edit-sig" data-id="' + s.id + '">Edit Code</button>';
                         html += '    <button class="tool-btn nm-save-tpl" data-id="' + s.id + '">Save Preset</button>';
-                        html += '    <button class="tool-btn nm-del-sig" data-id="' + s.id + '" style="color:#f87171;">Del</button>';
+                        html += '    <button class="tool-btn nm-del-sig" data-id="' + s.id + '" style="color:#d45b5b;">Del</button>';
                         html += '  </div>';
                         html += '</div>';
                     }
@@ -87,7 +87,7 @@
                         var tr = NetworkState.trains[trIdx];
                         html += '<div class="net-card">';
                         html += '  <div class="net-card-row"><strong>' + tr.id + '</strong><span class="net-badge">' + tr.blockId + '</span><span class="net-badge ' + (tr.heldBySignal ? 'danger' : 'ok') + '">' + (tr.status || 'READY') + ' ' + (tr.maxSpeed !== undefined ? tr.maxSpeed : 80) + 'km/h</span></div>';
-                        html += '  <div class="net-card-row"><button class="tool-btn nm-step-trn" data-id="' + tr.id + '">Step &rarr;</button><button class="tool-btn nm-rev-trn" data-id="' + tr.id + '">Reverse</button><button class="tool-btn nm-ren-trn" data-id="' + tr.id + '">Rename</button><button class="tool-btn nm-del-trn" data-id="' + tr.id + '" style="color:#f87171;">Remove</button></div>';
+                        html += '  <div class="net-card-row"><button class="tool-btn nm-step-trn" data-id="' + tr.id + '">Step &rarr;</button><button class="tool-btn nm-rev-trn" data-id="' + tr.id + '">Reverse</button><button class="tool-btn nm-ren-trn" data-id="' + tr.id + '">Rename</button><button class="tool-btn nm-del-trn" data-id="' + tr.id + '" style="color:#d45b5b;">Remove</button></div>';
                         html += '</div>';
                     }
                     html += '<div style="font-size:10px;color:var(--text-secondary);margin:8px 0 6px;">Track Blocks (' + NetworkState.blocks.length + ')</div>';
@@ -98,7 +98,7 @@
                 } else if (activeTab === 'log') {
                     for (var l = 0; l < NetworkState.eventLog.length; l++) {
                         var ev = NetworkState.eventLog[l];
-                        html += '<div style="font-size:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);color:' + (ev.level === 'warn' ? '#fcd34d' : (ev.level === 'error' ? '#fca5a5' : '#cbd5e1')) + ';">[' + ev.time + '] ' + ev.message + '</div>';
+                        html += '<div style="font-size:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);color:' + (ev.level === 'warn' ? '#dfc082' : (ev.level === 'error' ? '#e4a3a3' : '#b8c0cc')) + ';">[' + ev.time + '] ' + ev.message + '</div>';
                     }
                 }
                 body.innerHTML = html;

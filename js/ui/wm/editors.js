@@ -80,7 +80,7 @@
                 bCnt.innerHTML = sHtml + '<div class="editor-syntax-layer">' + SignalHighlighter.highlight(val) + '</div>';
                 var res = SignalLinter.lint(val);
                 stat.textContent = res.valid ? 'Syntax Valid' : ('Line ' + res.errors[0].line + ': ' + res.errors[0].message);
-                stat.style.color = res.valid ? '#8c97ad' : '#ff5555';
+                stat.style.color = res.valid ? '#8a919e' : '#d45b5b';
             };
 
             ta.addEventListener('input', function() {
@@ -140,7 +140,7 @@
                 NetworkRuntime.onTick();
                 SignalEvents.emit('state:persist');
                 stat.textContent = 'Applied to ' + s.id;
-                stat.style.color = '#4ade80';
+                stat.style.color = '#5cb885';
             });
 
             var h1 = SignalEvents.on('network:activeSignalChanged', refreshMeta);
@@ -183,7 +183,7 @@
                 bCnt.innerHTML = sHtml + '<div class="editor-syntax-layer">' + SignalHighlighter.highlight(val) + '</div>';
                 var res = SignalLinter.lint(val);
                 stat.textContent = res.valid ? 'Interlock Valid' : ('Line ' + res.errors[0].line + ': ' + res.errors[0].message);
-                stat.style.color = res.valid ? '#8c97ad' : '#ff5555';
+                stat.style.color = res.valid ? '#8a919e' : '#d45b5b';
             };
 
             ta.addEventListener('input', function() { NetworkState.interlockScript = ta.value; renderHl(); });
@@ -201,7 +201,7 @@
                 NetworkRuntime.compileAll();
                 SignalEvents.emit('state:persist');
                 stat.textContent = 'Interlock Compiled & Active';
-                stat.style.color = '#4ade80';
+                stat.style.color = '#5cb885';
             });
             renderHl();
         }

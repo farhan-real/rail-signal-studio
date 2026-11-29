@@ -16,12 +16,12 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    background: rgba(18, 22, 32, 0.88);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
+    background: #191c22;
+    border: 1px solid #313744;
+    border-radius: 4px;
     padding: 3px 5px;
     z-index: 10;
-    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .viewport-toolbar .tool-btn {
@@ -49,10 +49,9 @@
 }
 
 .target-plate {
-    fill: #0a0d16;
-    stroke: #262d3e;
+    fill: #0b0e14;
+    stroke: #2e3648;
     stroke-width: 2.5;
-    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
 }
 
 .visor-hood { fill: #08090b; stroke: #1b1d24; stroke-width: 1.5; }
@@ -66,7 +65,7 @@
 .feather-trunnion-flange { stroke: #384256; stroke-width: 2; stroke-linecap: square; }
 .feather-trunnion-bolt { fill: #3a455a; }
 
-.feather-unified-housing { fill: #0a0d16; stroke: #262d3e; stroke-width: 2.2; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7)); }
+.feather-unified-housing { fill: #0b0e14; stroke: #2e3648; stroke-width: 2.2; }
 .feather-lamp-bezel { fill: #0a0d16; stroke: #262d3e; stroke-width: 1.2; }
 .feather-visor { fill: #07080b; stroke: #181c25; stroke-width: 0.9; }
 

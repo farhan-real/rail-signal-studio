@@ -272,7 +272,7 @@
                 var colorPick = document.createElement('input'); colorPick.type = 'color'; colorPick.value = target.color || '#2e68f8';
                 colorPick.style.cssText = 'width:32px; height:24px; border:none; background:transparent; cursor:pointer; padding:0;';
                 var colorInp = document.createElement('input'); colorInp.type = 'text'; colorInp.className = 'cmenu-input';
-                colorInp.style.flex = '1'; colorInp.value = target.color || '#2e68f8';
+                colorInp.style.flex = '1'; colorInp.value = target.color || '#2f6fed';
 
                 colorPick.addEventListener('input', function() {
                     colorInp.value = this.value; target.color = this.value;

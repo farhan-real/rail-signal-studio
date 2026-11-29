@@ -1,18 +1,18 @@
 :root {
-    --bg-night: #090b10;
-    --bg-panel: #141721;
-    --bg-header: #10131a;
-    --bg-desk: #181c28;
-    --border-color: #272d3f;
-    --border-highlight: #3b4560;
-    --text-primary: #e6eaf2;
-    --text-secondary: #8c97ad;
-    --accent: #2e68f8;
-    --accent-hover: #487df9;
-    --active-glow: #00ee44;
-    --danger-red: #ff3333;
-    --lever-red: #d92525;
-    --lever-yellow: #f0a316;
+    --bg-night: #0e1013;
+    --bg-panel: #191c22;
+    --bg-header: #14171c;
+    --bg-desk: #13161b;
+    --border-color: #2b303a;
+    --border-highlight: #424a59;
+    --text-primary: #e6e9ef;
+    --text-secondary: #8e96a4;
+    --accent: #2f6fed;
+    --accent-hover: #4782f5;
+    --active-glow: #2ea043;
+    --danger-red: #dc4545;
+    --lever-red: #c93030;
+    --lever-yellow: #d99418;
     --lever-black: #22252c;
     --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
@@ -34,7 +34,7 @@ html, body {
     background-color: var(--bg-night);
     color: var(--text-primary);
     font-family: var(--font-stack);
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .app-container {
@@ -47,8 +47,8 @@ html, body {
 }
 
 .app-header {
-    height: 48px;
-    background-color: var(--bg-header);
+    height: 42px;
+    background: linear-gradient(180deg, #181b21 0%, #14171c 100%);
     border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
@@ -68,20 +68,20 @@ html, body {
 
 .brand-title {
     font-weight: 700;
-    letter-spacing: 0.5px;
-    font-size: 15px;
+    letter-spacing: 0.2px;
+    font-size: 13px;
+    color: #f1f3f7;
     white-space: nowrap;
 }
 
 .signal-title-badge {
-    background: #171b26;
-    border: 1px solid var(--border-color);
-    padding: 3px 8px;
-    border-radius: 4px;
+    background: #21252d;
+    border: 1px solid #343a46;
+    padding: 2px 8px;
+    border-radius: 3px;
     font-size: 11px;
     font-weight: 600;
-    color: #a0aec0;
-    letter-spacing: 0.3px;
+    color: #c8cfd9;
     max-width: 180px;
     white-space: nowrap;
     overflow: hidden;
@@ -89,20 +89,21 @@ html, body {
 }
 
 .aspect-badge {
-    background: #1f2535;
-    border: 1px solid var(--border-color);
+    background: #20242c;
+    border: 1px solid #343a46;
     padding: 2px 8px;
-    border-radius: 4px;
+    border-radius: 3px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
+    font-family: var(--font-mono);
     color: var(--text-secondary);
-    letter-spacing: 0.5px;
     white-space: nowrap;
 }
 
 .aspect-badge.active {
-    border-color: var(--active-glow);
-    color: var(--active-glow);
+    border-color: #2ea043;
+    background: #16291d;
+    color: #56d364;
 }
 
 .header-actions {
@@ -128,11 +129,11 @@ html, body {
 }
 
 .header-select {
-    background: #1c2130;
-    border: 1px solid var(--border-color);
+    background: #21252d;
+    border: 1px solid #323844;
     color: var(--text-primary);
-    border-radius: 4px;
-    padding: 5px 8px;
+    border-radius: 3px;
+    padding: 4px 8px;
     font-size: 12px;
     outline: none;
     cursor: pointer;
@@ -140,29 +141,33 @@ html, body {
 }
 
 .header-btn, .tool-btn, .console-btn, .btn-primary {
-    background: #1c2130;
-    border: 1px solid var(--border-color);
+    background: #22262f;
+    border: 1px solid #323844;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     color: var(--text-primary);
-    border-radius: 4px;
-    padding: 5px 9px;
+    border-radius: 3px;
+    padding: 4px 9px;
     cursor: pointer;
     font-size: 12px;
+    font-weight: 500;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background 0.12s, border-color 0.12s;
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 .header-btn:hover, .tool-btn:hover, .console-btn:hover {
-    background: #252c3f;
+    background: #2c323d;
     border-color: var(--border-highlight);
 }
 
 .btn-primary {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: #417df2;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    color: #ffffff;
     font-weight: 600;
 }
 
@@ -171,7 +176,7 @@ html, body {
 }
 
 .header-tool-btn {
-    padding: 6px 10px;
+    padding: 5px 8px;
 }
 
 .icon-svg {
@@ -182,9 +187,9 @@ html, body {
 
 .mode-switch {
     display: inline-flex;
-    background: #141824;
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
+    background: #101216;
+    border: 1px solid #2e3440;
+    border-radius: 3px;
     padding: 2px;
     gap: 2px;
     flex-shrink: 0;
@@ -196,8 +201,8 @@ html, body {
     color: var(--text-secondary);
     font-size: 11px;
     font-weight: 600;
-    padding: 3px 8px;
-    border-radius: 3px;
+    padding: 3px 9px;
+    border-radius: 2px;
     cursor: pointer;
     white-space: nowrap;
 }
@@ -214,29 +219,29 @@ html, body {
 
 .wm-dropdown-menu {
     position: fixed;
-    background: #151a27;
+    background: var(--bg-panel);
     border: 1px solid var(--border-highlight);
-    border-radius: 6px;
-    padding: 5px;
+    border-radius: 3px;
+    padding: 4px;
     display: none;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     z-index: 1500;
     min-width: 175px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .wm-dropdown-menu.open { display: flex; }
 
 .wm-dropdown-item {
-    background: #1b2234;
+    background: transparent;
     border: 1px solid transparent;
     color: var(--text-primary);
     text-align: left;
-    padding: 6px 9px;
-    font-size: 11px;
-    font-weight: 600;
-    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 2px;
     cursor: pointer;
 }
 

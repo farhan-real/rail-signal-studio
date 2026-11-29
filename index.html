@@ -97,22 +97,7 @@
                 </div>
                 <div id="canvasContainer" class="canvas-container">
                     <svg id="signalSvg" class="signal-svg" xmlns="http://www.w3.org/2000/svg">
-                        <defs id="svgDefs">
-                            <filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
-                                <feGaussianBlur stdDeviation="7" result="blur"></feGaussianBlur>
-                                <feMerge>
-                                    <feMergeNode in="blur"></feMergeNode>
-                                    <feMergeNode in="SourceGraphic"></feMergeNode>
-                                </feMerge>
-                            </filter>
-                            <filter id="featherGlow" x="-30%" y="-30%" width="160%" height="160%">
-                                <feGaussianBlur stdDeviation="2.2" result="blur"></feGaussianBlur>
-                                <feMerge>
-                                    <feMergeNode in="blur"></feMergeNode>
-                                    <feMergeNode in="SourceGraphic"></feMergeNode>
-                                </feMerge>
-                            </filter>
-                        </defs>
+                        <defs id="svgDefs"></defs>
                         <g id="sceneRoot"></g>
                     </svg>
                 </div>

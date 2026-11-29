@@ -316,7 +316,7 @@
                     var item = { id: id, label: id, type: tp, x: 20, y: 20, defaultValue: 0 };
                     if (tp === 'lever') { item.color = '#d92525'; item.positions = 3; }
                     if (tp === 'knob') { item.states = ['0', '1', '2']; item.mode = 'half'; }
-                    if (tp === 'button') { item.color = '#2e68f8'; item.isToggle = false; }
+                    if (tp === 'button') { item.color = '#2f6fed'; item.isToggle = false; }
                     if (tp === 'led') { item.colorKey = 'green'; }
                     ctx.controls.push(item);
                     ctx.controlValues[id] = 0;

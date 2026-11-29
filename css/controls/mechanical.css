@@ -4,13 +4,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    background: rgba(18, 22, 33, 0.88);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(4px);
-    transition: border-color 0.15s, background 0.15s;
+    padding: 7px 12px;
+    border-radius: 4px;
+    border: 1px solid #2e3440;
+    background: linear-gradient(180deg, #1f232b 0%, #181b22 100%);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: border-color 0.12s, background 0.12s;
     overflow: visible;
 }
 
@@ -29,11 +28,11 @@
     left: 3px;
     width: 52px;
     height: 42px;
-    border: 2px solid #384259;
+    border: 1.5px solid #3f4757;
     border-bottom: none;
     border-radius: 26px 26px 0 0;
-    background: linear-gradient(180deg, #1d2230 0%, #10131a 100%);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+    background: linear-gradient(180deg, #1a1e26 0%, #101217 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
     box-sizing: border-box;
 }
 .lever-notch {
@@ -63,7 +62,7 @@
     width: 14px;
     height: 80px;
     transform-origin: 7px 75px;
-    transition: transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    transition: transform 0.12s ease-out;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -71,13 +70,13 @@
     cursor: grab;
 }
 .lever-handle:active { cursor: grabbing; transition: none; }
-.lever-rod { width: 4px; height: 48px; background: linear-gradient(90deg, #b0b8c8 0%, #687285 50%, #444c5c 100%); border-radius: 2px; box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.6); }
-.lever-grip { width: 14px; height: 32px; border-radius: 7px 7px 3px 3px; box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.6), 0 3px 6px rgba(0, 0, 0, 0.6); }
+.lever-rod { width: 4px; height: 48px; background: linear-gradient(90deg, #b5becb 0%, #727b89 55%, #49505d 100%); border-radius: 1px; box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.45); }
+.lever-grip { width: 14px; height: 32px; border-radius: 4px 4px 2px 2px; border: 1px solid rgba(0, 0, 0, 0.4); box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.45); }
 .lever-latch-trigger { position: absolute; top: 22px; right: 11px; width: 4px; height: 20px; background: #8893a6; border-radius: 2px; border: 1px solid #2b313d; }
-.lever-pivot-bolt { position: absolute; top: 71px; left: 22px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9fa9bb 0%, #303746 80%); border: 1px solid #141720; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); z-index: 3; }
+.lever-pivot-bolt { position: absolute; top: 71px; left: 22px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #a3acb9 0%, #3a404d 80%); border: 1px solid #191c22; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); z-index: 3; }
 .lever-meta { margin-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
-.lever-label { font-size: 11px; font-weight: 700; color: #d0d7e5; letter-spacing: 0.3px; }
-.lever-val { font-size: 9px; font-weight: 600; color: #8893a6; }
+.lever-label { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+.lever-val { font-size: 9px; font-weight: 500; color: var(--text-secondary); }
 
 /* Rotary Selector Dial with Radial Position Labels */
 .knob-item { min-width: 150px; }
@@ -99,8 +98,9 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #3d4558 0%, #12151f 100%);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    background: linear-gradient(145deg, #353c4a 0%, #171a21 100%);
+    border: 1px solid #3f4656;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -113,20 +113,19 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: radial-gradient(circle at 40% 40%, #262c3b 0%, #12151e 100%);
-    border: 1px solid #2f3747;
+    background: radial-gradient(circle at 40% 35%, #2c323e 0%, #161920 100%);
+    border: 1px solid #3b4250;
     position: relative;
-    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+    transition: transform 0.12s ease-out;
 }
 .knob-pointer {
     position: absolute;
     top: 2px;
     left: 16px;
-    width: 3px;
+    width: 2.5px;
     height: 12px;
-    background: #ffffff;
-    border-radius: 2px;
-    box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+    background: #f1f5f9;
+    border-radius: 1px;
 }
 .knob-cap {
     position: absolute;
@@ -135,7 +134,8 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #32384a 0%, #151822 100%);
+    background: linear-gradient(145deg, #333946 0%, #1c2028 100%);
+    border: 1px solid #3b4250;
 }
 .knob-ticks-layer {
     position: absolute;
@@ -163,29 +163,29 @@
     left: 0;
     width: 2px;
     height: 5px;
-    background: #4b5874;
+    background: #4e5563;
     border-radius: 1px;
 }
-.knob-tick.active::before { background: #ffffff; box-shadow: 0 0 4px #ffffff; }
+.knob-tick.active::before { background: #f1f5f9; }
 .knob-dial-label {
     position: absolute;
     font-size: 10px;
-    font-weight: 700;
-    color: #8c97ad;
+    font-weight: 500;
+    color: var(--text-secondary);
     white-space: nowrap;
     cursor: pointer;
-    transition: color 0.15s, text-shadow 0.15s;
+    transition: color 0.12s;
     pointer-events: auto;
     z-index: 10;
-    letter-spacing: 0.2px;
-    padding: 2px 4px;
-    border-radius: 3px;
+    padding: 1px 4px;
+    border-radius: 2px;
 }
-.knob-dial-label:hover { color: #d0d7e5; background: rgba(255, 255, 255, 0.05); }
+.knob-dial-label:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
 .knob-dial-label.active {
     color: #ffffff;
     font-weight: 700;
-    text-shadow: 0 0 8px var(--accent);
+    background: #283040;
+    border: 1px solid #4782f5;
 }
 .knob-meta { margin-top: 4px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-.knob-label { font-size: 11px; font-weight: 700; color: #d0d7e5; }
+.knob-label { font-size: 11px; font-weight: 600; color: var(--text-primary); }

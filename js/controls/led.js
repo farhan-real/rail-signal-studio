@@ -2,11 +2,11 @@
     'use strict';
 
     var LedPalette = {
-        red: { hex: '#ff2b2b', glow: 'rgba(255, 43, 43, 0.9)', off: '#240606' },
-        yellow: { hex: '#ffb300', glow: 'rgba(255, 179, 0, 0.9)', off: '#261b05' },
-        green: { hex: '#00f543', glow: 'rgba(0, 245, 67, 0.9)', off: '#05220f' },
-        white: { hex: '#f0f6ff', glow: 'rgba(240, 246, 255, 0.95)', off: '#1a1f26' },
-        blue: { hex: '#298bff', glow: 'rgba(41, 139, 255, 0.9)', off: '#07162b' }
+        red: { hex: '#ef4444', glow: 'none', off: '#2b1214' },
+        yellow: { hex: '#f59e0b', glow: 'none', off: '#2d210b' },
+        green: { hex: '#22c55e', glow: 'none', off: '#0f2918' },
+        white: { hex: '#f1f5f9', glow: 'none', off: '#21252e' },
+        blue: { hex: '#3b82f6', glow: 'none', off: '#112036' }
     };
 
     var LedControl = {
