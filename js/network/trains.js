@@ -64,6 +64,8 @@
             if (!trn) return;
             trn.direction = trn.direction === 1 ? -1 : 1;
             trn.heldBySignal = null;
+            trn.status = 'REVERSE';
+            if (!trn.maxSpeed) trn.maxSpeed = 40;
             SignalEvents.emit('network:map:updated');
         },
 
@@ -71,7 +73,7 @@
             if (!sig) return { action: 'MOVE', maxSpeed: 80 };
             var cmd = sig.trainCommand || {};
             var asp = String(sig.currentAspect || '').toUpperCase();
-            if (cmd.action === 'STOP' || asp === 'DANGER' || asp === 'STOP' || asp === 'HP0') {
+            if (cmd.action === 'STOP' || asp === 'DANGER' || asp === 'STOP' || asp === 'HP0' || asp === 'CAUTION') {
                 return { action: 'STOP', maxSpeed: 0 };
             }
             if (cmd.action === 'MOVE') {
@@ -212,6 +214,8 @@
             if (!blk) return;
 
             trn.heldBySignal = null;
+            trn.status = 'REVERSE';
+            if (!trn.maxSpeed) trn.maxSpeed = 40;
             var prevLocal = this.findPrevSignalStop(blk, faceDir, trn.offset);
             if (prevLocal) {
                 trn.offset = prevLocal.offset;
