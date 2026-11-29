@@ -163,7 +163,7 @@
                 var raw = localStorage.getItem(this.NET_DRAFT_KEY);
                 if (raw) {
                     var d = JSON.parse(raw);
-                    if (d && d.signals && d.blocks && d.schemaVersion >= 7) return d;
+                    if (d && d.signals && d.blocks && d.schemaVersion >= 8) return d;
                 }
             } catch (e) {}
             return null;
