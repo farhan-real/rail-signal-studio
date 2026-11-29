@@ -16,15 +16,25 @@
 <body>
     <div id="app" class="app-container">
         <header class="app-header">
-            <div class="brand">
-                <span class="brand-title">Rail Signal Studio</span>
+            <div class="header-left">
+                <div class="brand">
+                    <span class="brand-title">Rail Signal Studio</span>
+                </div>
+                <div class="wm-dropdown-wrap header-network-only">
+                    <button id="btnWindowMenu" class="header-btn btn-primary" title="Open or Tile Windows">+ Window</button>
+                </div>
             </div>
-            <div class="header-actions">
+
+            <div class="header-center">
                 <div class="mode-switch">
                     <button id="btnModeSignal" class="mode-btn active" title="Classic Single Signal Mode">Signal</button>
                     <button id="btnModeNetwork" class="mode-btn" title="Multi-Signal Interlocking Network">Network</button>
                 </div>
                 <div id="workspaceBar" class="ws-switcher header-network-only" title="Switch Workspace (Alt+1..9)"></div>
+            </div>
+
+            <div class="header-right">
+                <button id="btnNewSignal" class="header-btn btn-primary header-signal-only" title="Create New Signal">+ New</button>
                 <select id="layoutSelector" class="header-select header-network-only" title="Network Layouts">
                     <option value="active">Layout: Active (Autosaved)</option>
                     <option value="abs_corridor">Layout: ABS 4-Block Corridor</option>
@@ -34,22 +44,6 @@
                     <option value="double_crossover">Layout: Double-Track Crossover</option>
                     <option value="vertical_metro">Layout: Vertical Metro Corridor</option>
                 </select>
-                <div class="wm-dropdown-wrap header-network-only">
-                    <button id="btnWindowMenu" class="header-btn btn-primary" title="Open or Tile Windows">+ Window</button>
-                    <div id="windowMenuDropdown" class="wm-dropdown-menu">
-                        <button class="wm-dropdown-item" data-wm-add="trackmap">+ Track Layout Map</button>
-                        <button class="wm-dropdown-item" data-wm-add="signalview">+ Signal View</button>
-                        <button class="wm-dropdown-item" data-wm-add="controldesk">+ Control Desk</button>
-                        <button class="wm-dropdown-item" data-wm-add="creator">+ Signal Creator</button>
-                        <button class="wm-dropdown-item" data-wm-add="scripteditor">+ Signal Script Editor</button>
-                        <button class="wm-dropdown-item" data-wm-add="interlockeditor">+ Interlock Script Editor</button>
-                        <button class="wm-dropdown-item" data-wm-add="networkmanager">+ Network &amp; Presets</button>
-                        <button class="wm-dropdown-item" data-wm-action="autotile">Auto-Tile All Windows</button>
-                        <button class="wm-dropdown-item" data-wm-action="addws">+ New Workspace</button>
-                        <button class="wm-dropdown-item" data-wm-action="delws">Close Current Workspace</button>
-                    </div>
-                </div>
-                <button id="btnNewSignal" class="header-btn btn-primary header-signal-only" title="Create New Signal">+ New</button>
                 <select id="presetSelector" class="header-select header-signal-only" title="Load Preset">
                     <option value="">Presets...</option>
                     <optgroup label="Signals">
@@ -87,16 +81,28 @@
                     </button>
                 </div>
                 <input type="file" id="fileImporter" accept=".json" style="display:none">
-            </div>
-            <div class="header-toggles header-signal-only">
-                <button id="btnToggleCreator" class="header-btn header-tool-btn" title="Signal Creator">
-                    <img src="icons/gear.svg" alt="Signal Creator" class="icon-svg">
-                </button>
-                <button id="btnToggleEditor" class="header-btn header-tool-btn" title="Script Editor">
-                    <img src="icons/code.svg" alt="Editor" class="icon-svg">
-                </button>
+                <div class="header-toggles header-signal-only">
+                    <button id="btnToggleCreator" class="header-btn header-tool-btn" title="Signal Creator">
+                        <img src="icons/gear.svg" alt="Signal Creator" class="icon-svg">
+                    </button>
+                    <button id="btnToggleEditor" class="header-btn header-tool-btn" title="Script Editor">
+                        <img src="icons/code.svg" alt="Editor" class="icon-svg">
+                    </button>
+                </div>
             </div>
         </header>
+        <div id="windowMenuDropdown" class="wm-dropdown-menu">
+            <button class="wm-dropdown-item" data-wm-add="trackmap">+ Track Layout Map</button>
+            <button class="wm-dropdown-item" data-wm-add="signalview">+ Signal View</button>
+            <button class="wm-dropdown-item" data-wm-add="controldesk">+ Control Desk</button>
+            <button class="wm-dropdown-item" data-wm-add="creator">+ Signal Creator</button>
+            <button class="wm-dropdown-item" data-wm-add="scripteditor">+ Signal Script Editor</button>
+            <button class="wm-dropdown-item" data-wm-add="interlockeditor">+ Interlock Script Editor</button>
+            <button class="wm-dropdown-item" data-wm-add="networkmanager">+ Network &amp; Presets</button>
+            <button class="wm-dropdown-item" data-wm-action="autotile">Auto-Tile All Windows</button>
+            <button class="wm-dropdown-item" data-wm-action="addws">+ New Workspace</button>
+            <button class="wm-dropdown-item" data-wm-action="delws">Close Current Workspace</button>
+        </div>
 
         <main class="workspace">
             <div id="wmDesktop" class="wm-desktop" style="display:none;"></div>

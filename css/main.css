@@ -81,6 +81,13 @@ html, body {
     z-index: 20;
     flex-shrink: 0;
     gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.app-header::-webkit-scrollbar {
+    display: none;
 }
 
 .brand {
@@ -130,19 +137,17 @@ html, body {
     color: var(--tonal-green);
 }
 
-.header-actions {
+.header-left,
+.header-center,
+.header-right {
     display: flex;
     align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    flex: 1;
-    min-width: 0;
+    gap: 8px;
+    flex-shrink: 0;
 }
-.header-actions::-webkit-scrollbar {
-    display: none;
+.header-center,
+.header-right {
+    gap: 6px;
 }
 
 .header-toggles {
