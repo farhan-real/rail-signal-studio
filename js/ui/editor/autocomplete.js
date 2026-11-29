@@ -13,7 +13,7 @@
             'aspect', 'set', 'unset', 'matrix', 'mainloop', 'loop', 'if', 'elif',
             'else', 'is', 'blink', 'timer', 'next', 'prev', 'jump', 'label', 'int',
             'enum', 'group', 'end', 'resume', 'after', 'nextaction', 'delay', 'AND', 'OR', 'NOT',
-            'block', 'switch', 'route', 'occupied', 'clear', 'normal', 'reverse', 'active', 'override'
+            'block', 'switch', 'route', 'occupied', 'clear', 'normal', 'reverse', 'active', 'override', 'train', 'stop', 'move', 'maxspeed'
         ],
 
         init: function(textarea) {
@@ -42,6 +42,9 @@
             items.push({ word: 'prev.aspect', kind: 'network' });
             items.push({ word: 'next2.aspect', kind: 'network' });
             items.push({ word: 'block next occupied', kind: 'network' });
+            items.push({ word: 'train stop', kind: 'train' });
+            items.push({ word: 'train move', kind: 'train' });
+            items.push({ word: 'train maxspeed 60', kind: 'train' });
 
             if (window.NetworkState && NetworkState.mode === 'network') {
                 NetworkState.signals.forEach(function(s) {

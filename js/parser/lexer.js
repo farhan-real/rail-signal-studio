@@ -58,7 +58,8 @@
                             'ENUM', 'GROUP', 'END', 'SECTION', 'RESUME',
                             'AFTER', 'NEXTACTION', 'ONNEXTACTION', 'DELAY', 'AND', 'OR', 'NOT',
                             'BLOCK', 'TRACK', 'SWITCH', 'ROUTE', 'OCCUPIED', 'CLEAR',
-                            'NORMAL', 'REVERSE', 'ACTIVE', 'LOCKED', 'OVERRIDE'
+                            'NORMAL', 'REVERSE', 'ACTIVE', 'LOCKED', 'OVERRIDE',
+                            'TRAIN', 'STOP', 'MOVE', 'MAXSPEED', 'SPEED'
                         ];
                         if (keywords.indexOf(upper) !== -1) {
                             type = upper;

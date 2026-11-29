@@ -88,7 +88,8 @@
                     }
                     root.innerHTML = out;
                 });
-                aspBadge.textContent = sig.id + ' : ' + (sig.currentAspect || 'UNSET');
+                var tCmd = sig.trainCommand ? (' | ' + sig.trainCommand.action + ' ' + sig.trainCommand.maxSpeed + 'k') : '';
+                aspBadge.textContent = sig.id + ' : ' + (sig.currentAspect || 'DANGER') + tCmd;
                 applyXform();
             };
 
@@ -128,7 +129,11 @@
             var h3 = SignalEvents.on('state:changed', renderSvg);
             var h4 = SignalEvents.on('network:aspect:changed', function(p) {
                 var sig = getSig();
-                if (sig && sig.id === p.signalId) { aspBadge.textContent = sig.id + ' : ' + p.aspect; renderSvg(); }
+                if (sig && sig.id === p.signalId) {
+                    var tc = sig.trainCommand ? (' | ' + sig.trainCommand.action + ' ' + sig.trainCommand.maxSpeed + 'k') : '';
+                    aspBadge.textContent = sig.id + ' : ' + p.aspect + tc;
+                    renderSvg();
+                }
             });
             var h5 = SignalEvents.on('network:lamp:updated', function(p) { updateLamp(p.signalId, p.id, p.lit); });
             var h6 = SignalEvents.on('network:lamp:blink', function(p) { updateLamp(p.signalId, p.id, p.visible); });
@@ -206,9 +211,17 @@
                 }
             };
 
+            var titleTxt = win.titleLeftEl.querySelector('.wm-title-text');
             var renderDesk = function() {
+                var curCtx = getCtx();
+                if (titleTxt) {
+                    titleTxt.textContent = curCtx ? (curCtx.isGlobal ? 'Global Interlock Desk' : ('Signal Desk: ' + curCtx.sig.id)) : 'Control Desk';
+                }
                 desk.innerHTML = '';
                 withCtx(function() {
+                    if (SignalState.controls.length === 0) {
+                        desk.innerHTML = '<div style="padding:14px;color:var(--text-secondary);font-size:11px;">No controls on this desk yet. Click + Lever / + Rotary / + Switch above.</div>';
+                    }
                     for (var i = 0; i < SignalState.controls.length; i++) {
                         var ctrl = SignalState.controls[i];
                         var body = '';

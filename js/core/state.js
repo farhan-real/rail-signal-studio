@@ -25,7 +25,7 @@
         variables: {},
         enums: {},
         script: '',
-        currentAspect: 'UNSET',
+        currentAspect: 'DANGER',
         lampStates: {},
         controlValues: {},
 
@@ -102,7 +102,8 @@
                 '    }',
                 '}'
             ].join('\n');
-            this.lampStates = { RED: false, GREEN: false };
+            this.currentAspect = 'DANGER';
+            this.lampStates = { RED: true, GREEN: false };
             this.controlValues = { SignalLever: 0 };
             SignalEvents.emit('state:loaded');
             SignalEvents.emit('state:persist');
@@ -179,11 +180,17 @@
             this.variables = data.variables || {};
             this.enums = data.enums || {};
             this.script = data.script || '';
-            this.currentAspect = 'UNSET';
+            this.currentAspect = 'DANGER';
             this.lampStates = {};
             this.controlValues = {};
 
-            for (var i = 0; i < this.lamps.length; i++) this.lampStates[this.lamps[i].id] = false;
+            var litDefaultRed = false;
+            for (var i = 0; i < this.lamps.length; i++) {
+                var l = this.lamps[i];
+                var isRed = !litDefaultRed && ((l.color || '').toLowerCase() === 'red' || l.id.toUpperCase().indexOf('RED') === 0);
+                this.lampStates[l.id] = isRed;
+                if (isRed) litDefaultRed = true;
+            }
             for (var f = 0; f < this.feathers.length; f++) this.lampStates[this.feathers[f].id] = false;
 
             var placedBoxes = [];

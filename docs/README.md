@@ -111,3 +111,4 @@ Click **Apply**. Moving `SignalLever` between notch `0` and `1` switches the sig
 | **Network: Switches** | Read & throw turnouts | `if switch SW1 is REVERSE` / `SW1 = REVERSE;` | Values: `NORMAL` or `REVERSE` |
 | **Network: Routes** | Read & set routes | `if route MAIN_ROUTE is ACTIVE` / `set route MAIN_ROUTE;` | Sets switches and locks route blocks |
 | **Interlock** | Override signals | `S1.aspect DANGER;` / `override S1.aspect DANGER;` | Prevents signal's own loop from overwriting on that tick |
+| **Train Attrs** | Stop, move, speed | `train stop;` / `train move;` / `train maxspeed 40;` | Commands train status & speed limit on step |

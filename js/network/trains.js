@@ -22,9 +22,11 @@
                 id: id,
                 name: opts.name || id,
                 blockId: blk.id,
-                offset: opts.offset !== undefined ? opts.offset : 0.45,
+                offset: opts.offset !== undefined ? opts.offset : 0.25,
                 direction: opts.direction !== undefined ? opts.direction : 1,
-                speed: opts.speed !== undefined ? opts.speed : 0.008,
+                maxSpeed: opts.maxSpeed !== undefined ? opts.maxSpeed : 80,
+                status: opts.status || 'READY',
+                lastSignal: opts.lastSignal || null,
                 color: opts.color || COLORS[(idx - 1) % COLORS.length],
                 heldBySignal: null
             };
@@ -35,12 +37,12 @@
             return trn;
         },
 
-        removeTrain: function(trainId) {
+        removeTrain: function(trainId, reason) {
             var before = NetworkState.trains.length;
             NetworkState.trains = NetworkState.trains.filter(function(t) { return t.id !== trainId; });
             if (NetworkState.trains.length !== before) {
                 this.recomputeOccupancy();
-                NetworkState.log('Removed train ' + trainId);
+                NetworkState.log(reason || ('Removed train ' + trainId));
                 SignalEvents.emit('network:map:updated');
             }
         },
@@ -65,84 +67,208 @@
             SignalEvents.emit('network:map:updated');
         },
 
-        isSignalDanger: function(sig) {
-            if (!sig) return false;
+        getSignalDirective: function(sig) {
+            if (!sig) return { action: 'MOVE', maxSpeed: 80 };
+            var cmd = sig.trainCommand || {};
             var asp = String(sig.currentAspect || '').toUpperCase();
-            if (asp === 'DANGER' || asp === 'STOP' || asp === 'CARRE' || asp === 'SHUNT_STOP') return true;
-            if (sig.lampStates && sig.lampStates.RED && !sig.lampStates.GREEN && !sig.lampStates.YELLOW1 && !sig.lampStates.YELLOW) {
-                return true;
+            if (cmd.action === 'STOP' || asp === 'DANGER' || asp === 'STOP' || asp === 'HP0') {
+                return { action: 'STOP', maxSpeed: 0 };
             }
-            return false;
+            if (cmd.action === 'MOVE') {
+                return { action: 'MOVE', maxSpeed: cmd.maxSpeed !== undefined ? cmd.maxSpeed : 80 };
+            }
+            var hasRedOnly = sig.lampStates && (sig.lampStates.RED || sig.lampStates.RED1) &&
+                !sig.lampStates.GREEN && !sig.lampStates.YELLOW && !sig.lampStates.YELLOW1 && !sig.lampStates.SHUNT_W1;
+            if (hasRedOnly) return { action: 'STOP', maxSpeed: 0 };
+            return { action: 'MOVE', maxSpeed: cmd.maxSpeed !== undefined ? cmd.maxSpeed : 80 };
         },
 
-        stepTrain: function(trn, delta) {
+        getStopOffsetForSignal: function(sig) {
+            return sig.direction === 1
+                ? Math.max(0.08, (sig.pos || 0.85) - 0.11)
+                : Math.min(0.92, (sig.pos || 0.15) + 0.11);
+        },
+
+        findNextStopOnBlock: function(blk, dir, fromOffset) {
+            var sigs = NetworkTopology.getSignalsOnBlock(blk.id, dir);
+            for (var i = 0; i < sigs.length; i++) {
+                var s = sigs[i];
+                var stopOff = this.getStopOffsetForSignal(s);
+                if (dir === 1 && fromOffset <= stopOff + 0.03) return { type: 'signal', signal: s, offset: stopOff };
+                if (dir === -1 && fromOffset >= stopOff - 0.03) return { type: 'signal', signal: s, offset: stopOff };
+            }
+            var exitNode = dir === 1 ? blk.toNode : blk.fromNode;
+            var sw = NetworkTopology.getSwitchAtNode(exitNode);
+            if (sw) {
+                var swOff = dir === 1 ? 0.90 : 0.10;
+                if ((dir === 1 && fromOffset < swOff - 0.02) || (dir === -1 && fromOffset > swOff + 0.02)) {
+                    return { type: 'switch', sw: sw, offset: swOff };
+                }
+            }
+            return null;
+        },
+
+        findPrevSignalStop: function(blk, faceDir, fromOffset) {
+            var sigs = NetworkTopology.getSignalsOnBlock(blk.id, faceDir);
+            for (var i = sigs.length - 1; i >= 0; i--) {
+                var s = sigs[i];
+                var stopOff = this.getStopOffsetForSignal(s);
+                if (faceDir === 1 && stopOff < fromOffset - 0.04) return { signal: s, offset: stopOff };
+                if (faceDir === -1 && stopOff > fromOffset + 0.04) return { signal: s, offset: stopOff };
+            }
+            return null;
+        },
+
+        isAtNodeEnd: function(offset, moveDir) {
+            return moveDir === 1 ? (offset >= 0.88) : (offset <= 0.12);
+        },
+
+        getNodeEndOffset: function(moveDir) {
+            return moveDir === 1 ? 0.92 : 0.08;
+        },
+
+        stepForward: function(trn) {
+            var dir = trn.direction;
             var blk = NetworkTopology.getBlock(trn.blockId);
             if (!blk) return;
-            var step = (delta !== undefined ? delta : trn.speed) * trn.direction;
-            var nextOff = trn.offset + step;
 
-            if (NetworkState.respectSignals) {
-                var sigs = NetworkTopology.getSignalsOnBlock(blk.id, trn.direction);
-                for (var i = 0; i < sigs.length; i++) {
-                    var s = sigs[i];
-                    var stopDist = 0.06;
-                    if (trn.direction === 1 && trn.offset <= s.pos && nextOff >= s.pos - stopDist && this.isSignalDanger(s)) {
-                        trn.offset = Math.max(trn.offset, s.pos - stopDist);
-                        trn.heldBySignal = s.id;
-                        return;
-                    }
-                    if (trn.direction === -1 && trn.offset >= s.pos && nextOff <= s.pos + stopDist && this.isSignalDanger(s)) {
-                        trn.offset = Math.min(trn.offset, s.pos + stopDist);
-                        trn.heldBySignal = s.id;
-                        return;
-                    }
+            var target = this.findNextStopOnBlock(blk, dir, trn.offset);
+            if (target && target.type === 'signal') {
+                var atSignal = Math.abs(trn.offset - target.offset) <= 0.04;
+                if (!atSignal) {
+                    trn.offset = target.offset;
+                    trn.heldBySignal = null;
+                    this.recomputeOccupancy();
+                    NetworkState.log(trn.id + ' stepped to ' + target.signal.id + ' on ' + blk.id);
+                    SignalEvents.emit('network:map:updated');
+                    return;
+                }
+                var directive = this.getSignalDirective(target.signal);
+                if (directive.action === 'STOP') {
+                    trn.heldBySignal = target.signal.id;
+                    trn.status = 'HOLD';
+                    trn.maxSpeed = 0;
+                    trn.lastSignal = target.signal.id;
+                    NetworkState.log(trn.id + ' held at ' + target.signal.id + ' (STOP)', 'warn');
+                    SignalEvents.emit('network:map:updated');
+                    return;
+                }
+                trn.status = 'MOVE';
+                trn.maxSpeed = directive.maxSpeed;
+                trn.lastSignal = target.signal.id;
+                trn.heldBySignal = null;
+            } else if (target && target.type === 'switch') {
+                var atSw = Math.abs(trn.offset - target.offset) <= 0.04;
+                if (!atSw) {
+                    trn.offset = target.offset;
+                    this.recomputeOccupancy();
+                    NetworkState.log(trn.id + ' stepped before switch ' + target.sw.id);
+                    SignalEvents.emit('network:map:updated');
+                    return;
                 }
             }
-            trn.heldBySignal = null;
 
-            if (nextOff > 1.0 || nextOff < 0.0) {
-                var exitNode = nextOff > 1.0 ? blk.toNode : blk.fromNode;
-                var nextBlk = NetworkTopology.getNextBlockFromNode(exitNode, blk.id);
-                if (nextBlk) {
-                    var overflow = nextOff > 1.0 ? (nextOff - 1.0) : (-nextOff);
-                    var enterFromStart = (nextBlk.fromNode === exitNode);
-                    trn.blockId = nextBlk.id;
-                    trn.direction = enterFromStart ? 1 : -1;
-                    trn.offset = enterFromStart ? Math.min(0.95, overflow) : Math.max(0.05, 1.0 - overflow);
-                } else {
-                    trn.direction = trn.direction === 1 ? -1 : 1;
-                    trn.offset = Math.max(0.05, Math.min(0.95, nextOff));
+            var exitNode = dir === 1 ? blk.toNode : blk.fromNode;
+            var nextBlk = NetworkTopology.getNextBlockFromNode(exitNode, blk.id);
+            if (!nextBlk) {
+                if (NetworkTopology.isNodeEnd(exitNode)) {
+                    if (!this.isAtNodeEnd(trn.offset, dir)) {
+                        trn.offset = this.getNodeEndOffset(dir);
+                        this.recomputeOccupancy();
+                        NetworkState.log(trn.id + ' stepped to node end ' + exitNode);
+                        SignalEvents.emit('network:map:updated');
+                    } else {
+                        this.removeTrain(trn.id, trn.id + ' exited network at ' + exitNode);
+                    }
+                    return;
                 }
+                NetworkState.log(trn.id + ' blocked by switch at ' + exitNode, 'warn');
+                SignalEvents.emit('network:map:updated');
+                return;
+            }
+
+            var enterFromStart = (nextBlk.fromNode === exitNode);
+            var nextDir = enterFromStart ? 1 : -1;
+            var entryOff = enterFromStart ? 0.14 : 0.86;
+            trn.blockId = nextBlk.id;
+            trn.direction = nextDir;
+
+            var nextStop = this.findNextStopOnBlock(nextBlk, nextDir, entryOff);
+            if (nextStop) {
+                trn.offset = nextStop.offset;
             } else {
-                trn.offset = nextOff;
+                var nextExit = nextDir === 1 ? nextBlk.toNode : nextBlk.fromNode;
+                trn.offset = NetworkTopology.isNodeEnd(nextExit) ? this.getNodeEndOffset(nextDir) : (enterFromStart ? 0.55 : 0.45);
             }
+            this.recomputeOccupancy();
+            NetworkState.log(trn.id + ' entered ' + nextBlk.id + ' (Max ' + trn.maxSpeed + ' km/h)');
+            SignalEvents.emit('network:map:updated');
+        },
+
+        stepBackward: function(trn) {
+            var faceDir = trn.direction;
+            var backMoveDir = -faceDir;
+            var blk = NetworkTopology.getBlock(trn.blockId);
+            if (!blk) return;
+
+            trn.heldBySignal = null;
+            var prevLocal = this.findPrevSignalStop(blk, faceDir, trn.offset);
+            if (prevLocal) {
+                trn.offset = prevLocal.offset;
+                this.recomputeOccupancy();
+                NetworkState.log(trn.id + ' reversed to ' + prevLocal.signal.id + ' on ' + blk.id);
+                SignalEvents.emit('network:map:updated');
+                return;
+            }
+
+            var backNode = backMoveDir === 1 ? blk.toNode : blk.fromNode;
+            var prevBlk = NetworkTopology.getNextBlockFromNode(backNode, blk.id);
+            if (!prevBlk) {
+                if (NetworkTopology.isNodeEnd(backNode)) {
+                    if (!this.isAtNodeEnd(trn.offset, backMoveDir)) {
+                        trn.offset = this.getNodeEndOffset(backMoveDir);
+                        this.recomputeOccupancy();
+                        NetworkState.log(trn.id + ' reversed to node end ' + backNode);
+                        SignalEvents.emit('network:map:updated');
+                    } else {
+                        this.removeTrain(trn.id, trn.id + ' exited network at ' + backNode);
+                    }
+                    return;
+                }
+                NetworkState.log(trn.id + ' reverse blocked by switch at ' + backNode, 'warn');
+                SignalEvents.emit('network:map:updated');
+                return;
+            }
+
+            var prevFaceDir = (prevBlk.toNode === backNode) ? 1 : -1;
+            trn.blockId = prevBlk.id;
+            trn.direction = prevFaceDir;
+
+            var fromEdge = (prevFaceDir === 1) ? 1.05 : -0.05;
+            var prevSig = this.findPrevSignalStop(prevBlk, prevFaceDir, fromEdge);
+            if (prevSig) {
+                trn.offset = prevSig.offset;
+                NetworkState.log(trn.id + ' reversed to ' + prevSig.signal.id + ' on ' + prevBlk.id);
+            } else {
+                var sw = NetworkTopology.getSwitchAtNode(backNode);
+                trn.offset = sw ? (prevFaceDir === 1 ? 0.90 : 0.10) : (prevFaceDir === 1 ? 0.85 : 0.15);
+                NetworkState.log(trn.id + ' reversed into ' + prevBlk.id);
+            }
+            this.recomputeOccupancy();
+            SignalEvents.emit('network:map:updated');
         },
 
         stepTrainManual: function(trainId, forward) {
             var trn = this.getTrain(trainId);
             if (!trn) return;
-            var prevDir = trn.direction;
-            if (forward === false) trn.direction = -prevDir;
-            this.stepTrain(trn, 0.35);
-            if (forward === false) trn.direction = prevDir;
-            this.recomputeOccupancy();
-            SignalEvents.emit('network:map:updated');
+            if (forward === false) this.stepBackward(trn);
+            else this.stepForward(trn);
         },
 
-        tick: function() {
-            if (!NetworkState.autoRunTrains || NetworkState.trains.length === 0) return;
-            var changed = false;
-            for (var i = 0; i < NetworkState.trains.length; i++) {
-                var t = NetworkState.trains[i];
-                var oldBlk = t.blockId, oldOff = t.offset, oldHold = t.heldBySignal;
-                this.stepTrain(t);
-                if (t.blockId !== oldBlk || Math.abs(t.offset - oldOff) > 0.0001 || t.heldBySignal !== oldHold) {
-                    changed = true;
-                }
-            }
-            if (changed) {
-                this.recomputeOccupancy();
-                SignalEvents.emit('network:trains:moved');
+        stepAllTrains: function() {
+            var list = NetworkState.trains.slice();
+            for (var i = 0; i < list.length; i++) {
+                this.stepTrainManual(list[i].id, true);
             }
         },
 

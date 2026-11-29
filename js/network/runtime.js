@@ -82,7 +82,8 @@
             sig.variables = ast && ast.variables ? JSON.parse(JSON.stringify(ast.variables)) : {};
             this.signalRts[sig.id] = rt;
             if (ast && ast.aspectList && ast.aspectList.length > 0) {
-                this.setSignalAspect(sig, ast.aspectList[0]);
+                var defAsp = ast.aspects.DANGER ? 'DANGER' : (ast.aspects.STOP ? 'STOP' : ast.aspectList[0]);
+                this.setSignalAspect(sig, defAsp);
             }
         },
 
@@ -265,6 +266,12 @@
                 sig.lampStates = Object.assign({}, SignalState.lampStates);
                 sig.matrix = SignalState.matrix;
             });
+            var defAct = (aspectName.toUpperCase() === 'DANGER' || aspectName.toUpperCase() === 'STOP') ? 'STOP' : 'MOVE';
+            var defSpd = (defAct === 'STOP') ? 0 : ((aspectName.toUpperCase() === 'CAUTION') ? 45 : (aspectName.toUpperCase() === 'ATTENTION' ? 75 : 120));
+            sig.trainCommand = {
+                action: asp.trainAction || defAct,
+                maxSpeed: asp.trainMaxSpeed !== undefined ? asp.trainMaxSpeed : defSpd
+            };
             sig.currentAspect = aspectName;
             if (prevAsp !== aspectName) {
                 SignalEvents.emit('network:aspect:changed', { signalId: sig.id, aspect: aspectName });
@@ -273,6 +280,18 @@
 
         execSingleAction: function(act, rt, ctxSig) {
             if (!act) return null;
+            if (act.op === 'train_action' && ctxSig) {
+                ctxSig.trainCommand = ctxSig.trainCommand || { action: 'STOP', maxSpeed: 0 };
+                ctxSig.trainCommand.action = act.action;
+                if (act.action === 'STOP') ctxSig.trainCommand.maxSpeed = 0;
+                return null;
+            }
+            if (act.op === 'train_speed' && ctxSig) {
+                ctxSig.trainCommand = ctxSig.trainCommand || { action: 'MOVE', maxSpeed: act.speed };
+                ctxSig.trainCommand.maxSpeed = act.speed;
+                if (act.speed <= 0) ctxSig.trainCommand.action = 'STOP';
+                return null;
+            }
             if (act.op === 'switch_set') {
                 NetworkTopology.setSwitch(act.target, act.value);
                 return null;
@@ -454,7 +473,6 @@
                 this.processSignalBlinks(sig, sRt, now);
             }
 
-            if (window.TrainSimulator) TrainSimulator.tick();
             SignalEvents.emit('network:tick');
         },
 

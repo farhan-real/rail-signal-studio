@@ -208,6 +208,20 @@
                     match('SEMI');
                     return { op: 'route_set', target: rtCmdId, value: rtCmdVal, line: tok.line };
                 }
+                if (tok.type === 'TRAIN') {
+                    next();
+                    var trSub = (next() || {}).value || 'stop';
+                    var trUp = trSub.toUpperCase();
+                    if (trUp === 'MAXSPEED' || trUp === 'SPEED') {
+                        var spTok = next();
+                        var spVal = parseInt((spTok || {}).value, 10);
+                        if (isNaN(spVal)) spVal = 0;
+                        match('SEMI');
+                        return { op: 'train_speed', speed: spVal, line: tok.line };
+                    }
+                    match('SEMI');
+                    return { op: 'train_action', action: (trUp === 'MOVE' || trUp === 'PROCEED') ? 'MOVE' : 'STOP', line: tok.line };
+                }
                 if (tok.type === 'OVERRIDE') {
                     next();
                     var ovLeft = (next() || {}).value || '';
@@ -320,11 +334,21 @@
                     next(); var vName = next(); match('EQUALS'); ast.variables[vName.value] = (next() || {}).value; match('SEMI');
                 } else if (tok.type === 'ASPECT') {
                     next(); var aspName = (next() || {}).value || 'UNNAMED';
-                    var aspectDef = { name: aspName, line: tok.line, sets: [], unsets: [], matrixLit: undefined, matrixText: undefined };
+                    var aspectDef = { name: aspName, line: tok.line, sets: [], unsets: [], matrixLit: undefined, matrixText: undefined, trainAction: undefined, trainMaxSpeed: undefined };
                     match('LBRACE');
                     while (peek().type !== 'RBRACE' && peek().type !== 'EOF') {
                         var bTok = next();
-                        if (bTok.type === 'SET') {
+                        if (bTok.type === 'TRAIN') {
+                            var aTr = (next() || {}).value || 'stop';
+                            var aTrUp = aTr.toUpperCase();
+                            if (aTrUp === 'MAXSPEED' || aTrUp === 'SPEED') {
+                                var aSp = parseInt((next() || {}).value, 10);
+                                aspectDef.trainMaxSpeed = isNaN(aSp) ? 0 : aSp;
+                            } else {
+                                aspectDef.trainAction = (aTrUp === 'MOVE' || aTrUp === 'PROCEED') ? 'MOVE' : 'STOP';
+                                if (aspectDef.trainAction === 'STOP' && aspectDef.trainMaxSpeed === undefined) aspectDef.trainMaxSpeed = 0;
+                            }
+                        } else if (bTok.type === 'SET') {
                             var lTok = next();
                             if (lTok && lTok.type === 'MATRIX') {
                                 if (peek().type !== 'SEMI' && peek().type !== 'EOF' && peek().type !== 'RBRACE') {

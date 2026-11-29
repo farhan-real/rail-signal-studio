@@ -44,7 +44,8 @@
                 for (var k in ast.variables) SignalState.variables[k] = ast.variables[k];
             }
             if (ast && ast.aspectList && ast.aspectList.length > 0) {
-                this.setAspect(ast.aspectList[0]);
+                var defAsp = ast.aspects.DANGER ? 'DANGER' : (ast.aspects.STOP ? 'STOP' : ast.aspectList[0]);
+                this.setAspect(defAsp);
             }
             this.startMainClock();
             this.onTick();

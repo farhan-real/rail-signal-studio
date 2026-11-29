@@ -7,6 +7,8 @@
             french: { data: window.PresetFrench, key: 'french' },
             british: { data: window.PresetBritish, key: 'british' },
             dwarf: { data: window.PresetDwarf, key: 'dwarf' },
+            german_hv: { data: window.PresetGermanHV, key: 'german_hv' },
+            german_ks: { data: window.PresetGermanKs, key: 'german_ks' },
             examplecascade: { data: window.ExampleCascade, key: 'examplecascade' },
             examplesections: { data: window.ExampleSections, key: 'examplesections' },
             examplegroup: { data: window.ExampleGroup, key: 'examplegroup' },
@@ -34,9 +36,22 @@
             this.loadInitial();
         },
 
+        syncLayoutBadge: function() {
+            var laySel = document.getElementById('layoutSelector');
+            if (laySel && NetworkState.activeLayoutTemplate) {
+                laySel.value = NetworkState.activeLayoutTemplate;
+            }
+            if (NetworkState.mode === 'network') {
+                var meta = NetworkPresets.getTemplateMeta(NetworkState.activeLayoutTemplate);
+                var layName = meta ? meta.name : (NetworkState.networkName || 'Network');
+                this.updateHeaderTitle(NetworkState.networkName || layName);
+            }
+        },
+
         setMode: function(mode) {
             var isNet = (mode === 'network');
             NetworkState.mode = isNet ? 'network' : 'signal';
+            try { localStorage.setItem('rail_signal_studio_mode', NetworkState.mode); } catch (e) {}
             document.body.classList.toggle('mode-network', isNet);
             document.body.classList.toggle('mode-signal', !isNet);
             var bSig = document.getElementById('btnModeSignal');
@@ -49,15 +64,25 @@
                 var cc = document.getElementById('creatorContent');
                 if (cc) cc.innerHTML = '';
                 if (NetworkState.signals.length === 0) {
-                    NetworkPresets.applyLayoutTemplate('abs_corridor');
-                    return;
+                    var netDraft = SignalStorage.loadNetworkDraft();
+                    if (netDraft) {
+                        NetworkState.activeLayoutTemplate = netDraft.activeLayoutTemplate || 'active';
+                        NetworkState.loadNetwork(netDraft);
+                    } else {
+                        NetworkPresets.applyLayoutTemplate('abs_corridor');
+                    }
                 }
                 NetworkRuntime.compileAll();
                 WindowManager.loadLayout(NetworkState.windowLayout);
-                this.updateHeaderTitle(NetworkState.networkName || 'Network');
+                this.syncLayoutBadge();
             } else {
+                SignalStorage.saveNetworkDraft();
                 NetworkRuntime.stopClock();
                 WindowManager.clear();
+                var laySel = document.getElementById('layoutSelector');
+                if (laySel) laySel.value = 'simple_signal';
+                var sigDraft = SignalStorage.loadDraft();
+                if (sigDraft) SignalState.load(sigDraft);
                 this.updateHeaderTitle(SignalState.name || 'Signal');
                 if (EditorUI && EditorUI.compile) EditorUI.compile();
                 ViewportUI.centerView();
@@ -78,7 +103,7 @@
                     if (!this.value) return;
                     NetworkPresets.applyLayoutTemplate(this.value);
                     self.setMode(NetworkState.mode);
-                    this.value = '';
+                    self.syncLayoutBadge();
                 });
             }
 
@@ -112,6 +137,8 @@
             this.presetsMap.french.data = window.PresetFrench;
             this.presetsMap.british.data = window.PresetBritish;
             this.presetsMap.dwarf.data = window.PresetDwarf;
+            this.presetsMap.german_hv.data = window.PresetGermanHV;
+            this.presetsMap.german_ks.data = window.PresetGermanKs;
             this.presetsMap.examplecascade.data = window.ExampleCascade;
             this.presetsMap.examplesections.data = window.ExampleSections;
             this.presetsMap.examplegroup.data = window.ExampleGroup;
@@ -301,9 +328,16 @@
 
             if (EditorUI && EditorUI.compile) EditorUI.compile();
             if (SignalRuntime.ast && SignalRuntime.ast.aspectList && SignalRuntime.ast.aspectList.length > 0) {
-                SignalRuntime.setAspect(SignalRuntime.ast.aspectList[0]);
+                var dAsp = SignalRuntime.ast.aspects.DANGER ? 'DANGER' : SignalRuntime.ast.aspectList[0];
+                SignalRuntime.setAspect(dAsp);
             }
             SignalRuntime.resume();
+
+            try {
+                if (localStorage.getItem('rail_signal_studio_mode') === 'network') {
+                    this.setMode('network');
+                }
+            } catch (e) {}
         }
     };
 

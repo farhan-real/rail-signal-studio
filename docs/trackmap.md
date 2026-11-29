@@ -1,87 +1,63 @@
 # 8. Track Map, Switches & Trains
 
-The **Track Layout Map** is your station VDU / mimic panel. It shows every track block, switch turnout, signal aspect, and train in real timeâ€”and lets you build or modify the layout visually.
+The **Track Layout Map** is your station VDU mimic panel. It uses straight mainlines, straight sidings, and crisp 45-degree angled turnoutsâ€”just like real station control consoles.
 
 ## Contents
 
 - [Horizontal & Vertical Map Modes](#horizontal--vertical-map-modes)
-- [Reading Track Colors, Switches & Signals](#reading-track-colors-switches--signals)
-- [Toolbar Modes (`Operate`, `+ Signal`, `+ Branch`, `+ Train`, `Move Nodes`)](#toolbar-modes-operate--signal--branch--train-move-nodes)
-- [Managing Trains & Block Detection](#managing-trains--block-detection)
-- [Signal Presets vs. Custom Signal Code](#signal-presets-vs-custom-signal-code)
-- [Network & Presets Manager](#network--presets-manager)
+- [Multi-Lamp Signal Previews & Track Colors](#multi-lamp-signal-previews--track-colors)
+- [Discrete Train Stepping & Signal Following](#discrete-train-stepping--signal-following)
+- [Adding Signals, Presets & Custom Signals](#adding-signals-presets--custom-signals)
+- [Active Signal Desk & Auto/Manual Levers](#active-signal-desk--automanual-levers)
 
 ---
 
 ## Horizontal & Vertical Map Modes
 
-Click **Horizontal / Vertical** on the Track Map toolbar to flip the schematic orientation at any time:
-- **Horizontal:** Ideal for wide corridors, stations, and landscape monitors.
-- **Vertical:** Ideal for narrow sidebars, tall portrait phone screens, and metro line diagrams.
-
-Pan by dragging empty background space and zoom with the mouse wheel (or click **Fit** to center the whole network).
+Click **Horizontal / Vertical** on the Track Map toolbar to flip the schematic cleanly:
+- **Horizontal:** Ideal for mainline corridors and station throats.
+- **Vertical:** Ideal for narrow sidebars and portrait mobile screens.
 
 ---
 
-## Reading Track Colors, Switches & Signals
+## Multi-Lamp Signal Previews & Track Colors
 
 | Element | Visual Cue | Meaning |
 | :--- | :--- | :--- |
-| **Track Block** | Dark slate line | Block is **Clear** |
-| **Track Block** | Glowing **Emerald Green** line | Block is **Route-Locked** for an active route |
-| **Track Block** | Glowing **Crimson Red** line | Block is **Occupied** by one or more trains |
-| **Switch Badge** | `SW1` with blue `N` | Switch is set **NORMAL** (straight/main) |
-| **Switch Badge** | `SW1` with amber `R` | Switch is set **REVERSE** (diverging/branch) |
-| **Switch Badge** | `*` next to ID (`SW1*`) | Switch is **Locked** by an active route and cannot be thrown manually |
-| **Signal Icon** | Colored lamp dot + ID | Shows live signal head color (`RED`, `YELLOW`, `GREEN`, `WHITE`) |
-| **Signal Ring** | Dashed blue ring | Currently **Active Signal** (shown in Active Signal View, Creator, and Script Editor) |
-| **Train Pill** | Colored box + direction nose | Shows train ID, direction arrow, and `[HOLD]` when stopped at a Red signal |
+| **Track Block** | Dark slate straight line | **Clear** |
+| **Track Block** | Glowing **Emerald Green** line | **Route-Locked** |
+| **Track Block** | Glowing **Crimson Red** line | **Occupied** by one or more trains |
+| **Switch Badge** | `N` (Blue) / `R` (Amber) + `*` if locked | Turnout position (`NORMAL` / `REVERSE`) |
+| **Signal Pill** | Multi-dot housing + matrix tag | Shows **all lit lamps simultaneously** (e.g. German `Hp2` Green+Yellow, `Sh1` Red+2 White, Indian Double Yellow) |
 
 ---
 
-## Toolbar Modes (`Operate`, `+ Signal`, `+ Branch`, `+ Train`, `Move Nodes`)
+## Discrete Train Stepping & Signal Following
 
-| Tool | What Clicking / Dragging Does |
-| :--- | :--- |
-| **Operate** *(default)* | Click a **Signal** to select it; click a **Switch** to throw `NORMAL` / `REVERSE`; click or drag a **Train** to select or move it between blocks |
-| **+ Signal** | Click any track block to mount a new signal on that block (defaults to your chosen preset and auto-selects it) |
-| **+ Branch** | Click any track node to sprout a new diverging branch track and automatically create a switch turnout |
-| **+ Train** | Click any track block to spawn a train on that block |
-| **Move Nodes** | Drag any grey track node to reshape the map on a 20px grid |
+Trains do **not** move continuously on their ownâ€”they step cleanly **only when you issue a command**:
 
----
-
-## Managing Trains & Block Detection
-
-Trains automatically trigger track circuit occupancy on whatever block they occupy:
-
-- **Place a Train:** Switch to **+ Train** and click a block (or open **Network & Presets -> Trains -> + Spawn Train**).
-- **Move a Train Manually:** In **Operate** mode, drag a train pill onto any other track block, or click the train to open the bottom action bar (**`<- Step`**, **`Step ->`**, **`Reverse`**, **`Remove`**).
-- **Auto-Run Trains:** Click **Run Trains** on the map toolbar to let trains drive continuously along the network.
-  - Trains automatically follow switches in their current (`NORMAL` or `REVERSE`) position.
-  - When **Stop at Red Signals (ATP)** is enabled (under **Network & Presets -> Trains**), trains automatically brake and hold (`[HOLD]`) just before any signal displaying `DANGER`, and resume automatically as soon as the signal clears!
+- **Click a Train** on the map to open its command bar: **`<- Step`**, **`Step ->`**, **`Reverse`**, **`Remove`**.
+- **Click `Step All ->`** on the toolbar (or in **Network -> Trains**) to advance every train one step.
+- **Teleport-to-Event Behavior:** Each `Step` advances the train directly to just before the next **Signal** or **Switch** ahead.
+- **Obeying Signals:** When sitting before a signal:
+  - If the signal commands **`STOP`** (`DANGER` / `Hp0`), the train stays held (`[HOLD]`) and will **not** pass.
+  - If the signal allows **`MOVE`**, the train steps past it, **adopts that signal's attributes** (such as `Max Speed` in km/h), and advances to the next signal or switch along the active switch path!
 
 ---
 
-## Signal Presets vs. Custom Signal Code
+## Adding Signals, Presets & Custom Signals
 
-When managing many signals, you rarely want to rewrite the same 4-aspect cascade script ten timesâ€”while station home signals often need extra feather or approach logic. Rail Signal Studio supports both:
+Open **Network & Signals -> Signals** to manage every signal on the map:
 
-1. **Using Preset Code (Inherited):**
-   - In **Signal Script Editor** or **Network & Presets**, assign a preset (e.g. `ABS 4-Aspect Auto`) to a signal.
-   - While in **Using Preset Code** mode, editing the script and clicking **Update Preset** updates **all signals** sharing that preset at once!
-2. **Custom Code (Per-Signal Override):**
-   - Click **Using Preset Code (Click to Customize)**â€”or simply start typing in the Signal Script Editorâ€”to detach that specific signal into **Custom Code** mode.
-   - Its hardware can still match the preset, while its script adds custom station, junction feather, matrix, or speed behavior without affecting other signals.
-   - You can revert back to **Using Preset Code** at any time with one click.
+- **+ Add Signal to Network:** Enter a Signal ID, choose any Preset (`Indian MACLS`, `German DB H/V`, `German DB Ks + Zs3`, `British 4-Aspect`, `French SNCF`, `Ground Dwarf`, or **`Custom Blank Signal`**), pick a block and direction, and click **Place Signal on Block**. It immediately joins `next`/`prev` topology and block detection.
+- **Per-Signal Preset Assignment:** Every signal card lets you switch its assigned Preset directly, edit its code (`Custom Code` vs `Preset Code`), or save a customized signal as a new reusable preset (`Save Preset`).
 
 ---
 
-## Network & Presets Manager
+## Active Signal Desk & Auto/Manual Levers
 
-Open **+ Window -> Network & Presets** for an overview dashboard with five tabs:
-- **Signals:** View every signal's block, preset mode, and live aspect; select, open editor, or delete.
-- **Presets:** Save the active signal's hardware and script as a reusable preset, or assign any preset to the active signal.
-- **Switches:** Throw switches and set/clear named routes.
-- **Trains:** Toggle ATP signal stopping, spawn/step/remove trains, and monitor live `OCCUPIED` / `CLEAR` block status.
-- **Log:** Live timestamped event log of switch throws, route conflicts, train movements, and compile messages.
+The **Active Signal Desk** window automatically displays the physical controls belonging to whichever signal is currently selected on the map or in **Network & Signals**.
+
+Signals in network layouts include a **`ModeLever` (`AUTO` / `MANUAL`)** and **`SignalLever`**:
+- In **`AUTO`**, the signal evaluates `next`, `block next`, and `switch` interlocking automatically.
+- In **`MANUAL`**, the operator controls that individual signal directly from its **Active Signal Desk**!

@@ -6,13 +6,13 @@
             'ASPECT', 'MAINLOOP', 'LOOP', 'IF', 'ELIF', 'ELSE', 'TIMER', 'INT', 'ENUM', 'GROUP', 'BLOCK', 'TRACK', 'SWITCH', 'ROUTE'
         ],
         commands: [
-            'SET', 'UNSET', 'BLINK', 'DELAY', 'RESUME', 'AFTER', 'NEXTACTION', 'ONNEXTACTION', 'JUMP', 'GOTO', 'LABEL', 'END', 'NEXT', 'PREV', 'OVERRIDE'
+            'SET', 'UNSET', 'BLINK', 'DELAY', 'RESUME', 'AFTER', 'NEXTACTION', 'ONNEXTACTION', 'JUMP', 'GOTO', 'LABEL', 'END', 'NEXT', 'PREV', 'OVERRIDE', 'TRAIN'
         ],
         logic: [
             'IS', 'AND', 'OR', 'NOT'
         ],
         builtins: [
-            'ALL', 'FEATHERS', 'FEATHER', 'MATRIX', 'OCCUPIED', 'CLEAR', 'NORMAL', 'REVERSE', 'ACTIVE', 'LOCKED', 'CURRENT', 'NEXT2', 'PREV2'
+            'ALL', 'FEATHERS', 'FEATHER', 'MATRIX', 'OCCUPIED', 'CLEAR', 'NORMAL', 'REVERSE', 'ACTIVE', 'LOCKED', 'CURRENT', 'NEXT2', 'PREV2', 'STOP', 'MOVE', 'MAXSPEED', 'SPEED'
         ],
         lampColors: [
             'RED', 'YELLOW', 'GREEN', 'WHITE', 'VIOLET', 'BLUE', 'YELLOW1', 'YELLOW2',

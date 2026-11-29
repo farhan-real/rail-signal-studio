@@ -25,12 +25,15 @@
                     <button id="btnModeSignal" class="mode-btn active" title="Classic Single Signal Mode">Signal</button>
                     <button id="btnModeNetwork" class="mode-btn" title="Multi-Signal Interlocking Network">Network</button>
                 </div>
-                <select id="layoutSelector" class="header-select" title="Layout Templates">
-                    <option value="">Layouts...</option>
-                    <option value="simple_signal">Layout: Classic Signal Mode</option>
-                    <option value="abs_corridor">Layout: 4-Signal ABS Corridor</option>
+                <select id="layoutSelector" class="header-select" title="Network Layouts">
+                    <option value="active">Layout: Active (Autosaved)</option>
+                    <option value="abs_corridor">Layout: ABS 4-Block Corridor</option>
                     <option value="station_junction">Layout: Station Junction &amp; Loop</option>
+                    <option value="german_ks_mainline">Layout: German DB Ks &amp; H/V Junction</option>
+                    <option value="terminal_station">Layout: Terminal Station (3 Platforms)</option>
+                    <option value="double_crossover">Layout: Double-Track Crossover</option>
                     <option value="vertical_metro">Layout: Vertical Metro Corridor</option>
+                    <option value="simple_signal">Layout: Classic Signal Mode</option>
                 </select>
                 <div class="wm-dropdown-wrap header-network-only">
                     <button id="btnWindowMenu" class="header-btn btn-primary" title="Open or Tile Windows">+ Window</button>
@@ -50,6 +53,8 @@
                     <option value="">Presets...</option>
                     <optgroup label="Signals">
                         <option value="indian">Indian MACLS + Feathers + Shunt</option>
+                        <option value="german_hv">German DB H/V (Hp0/Hp1/Hp2/Sh1)</option>
+                        <option value="german_ks">German DB Ks (Hp0/Ks1/Ks2 + Zs3)</option>
                         <option value="french">French SNCF Combined Panel</option>
                         <option value="british">British 4-Aspect + Route Matrix</option>
                         <option value="dwarf">Ground Dwarf Shunt</option>
@@ -218,6 +223,7 @@
     <script src="js/presets/french.js"></script>
     <script src="js/presets/british.js"></script>
     <script src="js/presets/dwarf.js"></script>
+    <script src="js/presets/german.js"></script>
     <script src="js/examples/cascade.js"></script>
     <script src="js/examples/sections.js"></script>
     <script src="js/examples/group.js"></script>

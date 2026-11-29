@@ -44,6 +44,8 @@
             if (Object.keys(this.templates).length > 0) return;
             var map = [
                 { id: 'indian', name: 'Indian 4-Aspect MACLS', src: window.PresetIndian },
+                { id: 'german_hv', name: 'German DB H/V Main', src: window.PresetGermanHV },
+                { id: 'german_ks', name: 'German DB Ks + Zs3', src: window.PresetGermanKs },
                 { id: 'british', name: 'British 4-Aspect + Matrix', src: window.PresetBritish },
                 { id: 'french', name: 'French SNCF Combined', src: window.PresetFrench },
                 { id: 'dwarf', name: 'Ground Dwarf Shunt', src: window.PresetDwarf }
@@ -97,12 +99,19 @@
                 variables: {},
                 enums: {},
                 script: opts.script !== undefined ? opts.script : (tpl.script || ''),
-                currentAspect: 'UNSET',
+                currentAspect: 'DANGER',
+                trainCommand: { action: 'STOP', maxSpeed: 0 },
                 lampStates: {},
                 controlValues: {}
             };
 
-            for (var i = 0; i < sig.lamps.length; i++) sig.lampStates[sig.lamps[i].id] = false;
+            var litRed = false;
+            for (var i = 0; i < sig.lamps.length; i++) {
+                var lp = sig.lamps[i];
+                var isRed = !litRed && ((lp.color || '').toLowerCase() === 'red' || lp.id.toUpperCase().indexOf('RED') === 0);
+                sig.lampStates[lp.id] = isRed;
+                if (isRed) litRed = true;
+            }
             for (var f = 0; f < sig.feathers.length; f++) sig.lampStates[sig.feathers[f].id] = false;
             for (var c = 0; c < sig.controls.length; c++) {
                 sig.controlValues[sig.controls[c].id] = sig.controls[c].defaultValue !== undefined ? sig.controls[c].defaultValue : 0;

@@ -1,12 +1,21 @@
 (function(window) {
     'use strict';
 
+    var LAMP_HEX = {
+        red: '#ef4444',
+        yellow: '#f59e0b',
+        green: '#22c55e',
+        white: '#f8fafc',
+        blue: '#3b82f6',
+        violet: '#a855f7'
+    };
+
     var TrackMapRenderer = {
         getPt: function(node, isVert) {
             return isVert ? { x: node.y, y: node.x } : { x: node.x, y: node.y };
         },
 
-        getBlockGeometry: function(blk, isVert) {
+        getBlockPolyline: function(blk, isVert) {
             var n1 = NetworkTopology.getNode(blk.fromNode);
             var n2 = NetworkTopology.getNode(blk.toNode);
             if (!n1 || !n2) return null;
@@ -19,72 +28,185 @@
                     parallelCount++;
                 }
             }
-            var curveOff = (blk.trackType === 'branch' && parallelCount > 0) ? 75 : 0;
-            var mx = (p1.x + p2.x) / 2 + (isVert ? curveOff : 0);
-            var my = (p1.y + p2.y) / 2 + (isVert ? 0 : curveOff);
-            return { p1: p1, p2: p2, mx: mx, my: my, curved: curveOff !== 0 };
-        },
+            var off = blk.laneOffset || ((blk.trackType === 'branch' && parallelCount > 0) ? 72 : 0);
+            var dx = p2.x - p1.x, dy = p2.y - p1.y;
 
-        evalBlockAt: function(geom, t) {
-            if (!geom) return { x: 0, y: 0, angle: 0 };
-            if (!geom.curved) {
-                var x = geom.p1.x + (geom.p2.x - geom.p1.x) * t;
-                var y = geom.p1.y + (geom.p2.y - geom.p1.y) * t;
-                var ang = Math.atan2(geom.p2.y - geom.p1.y, geom.p2.x - geom.p1.x);
-                return { x: x, y: y, angle: ang };
+            if (off !== 0 && Math.abs(isVert ? dx : dy) < 6) {
+                var span = isVert ? Math.abs(dy) : Math.abs(dx);
+                var turn = Math.min(Math.abs(off) * 0.85, span * 0.25);
+                var s1 = isVert
+                    ? { x: p1.x + off, y: p1.y + (dy >= 0 ? turn : -turn) }
+                    : { x: p1.x + (dx >= 0 ? turn : -turn), y: p1.y + off };
+                var s2 = isVert
+                    ? { x: p2.x + off, y: p2.y - (dy >= 0 ? turn : -turn) }
+                    : { x: p2.x - (dx >= 0 ? turn : -turn), y: p2.y + off };
+                return [p1, s1, s2, p2];
             }
-            var u = 1 - t;
-            var qx = u * u * geom.p1.x + 2 * u * t * geom.mx + t * t * geom.p2.x;
-            var qy = u * u * geom.p1.y + 2 * u * t * geom.my + t * t * geom.p2.y;
-            var dx = 2 * u * (geom.mx - geom.p1.x) + 2 * t * (geom.p2.x - geom.mx);
-            var dy = 2 * u * (geom.my - geom.p1.y) + 2 * t * (geom.p2.y - geom.my);
-            return { x: qx, y: qy, angle: Math.atan2(dy, dx) };
-        },
 
-        getSignalLampColor: function(sig) {
-            if (!sig || !sig.lampStates) return '#4b5563';
-            var lMap = {};
-            for (var i = 0; i < sig.lamps.length; i++) lMap[sig.lamps[i].id] = sig.lamps[i].color;
-            for (var lid in sig.lampStates) {
-                if (sig.lampStates[lid]) {
-                    var c = (lMap[lid] || '').toLowerCase();
-                    if (c === 'green') return '#22c55e';
-                    if (c === 'yellow') return '#f59e0b';
-                    if (c === 'red') return '#ef4444';
-                    if (c === 'white') return '#e2e8f0';
+            if (Math.abs(dx) > 6 && Math.abs(dy) > 6 && blk.trackType === 'branch') {
+                if (isVert) {
+                    var tV = Math.min(Math.abs(dx), Math.abs(dy) * 0.45);
+                    return [p1, { x: p2.x, y: p1.y + (dy >= 0 ? tV : -tV) }, p2];
+                } else {
+                    var tH = Math.min(Math.abs(dy), Math.abs(dx) * 0.45);
+                    return [p1, { x: p1.x + (dx >= 0 ? tH : -tH), y: p2.y }, p2];
                 }
             }
-            return '#64748b';
+
+            return [p1, p2];
+        },
+
+        clonePts: function(pts) {
+            return pts.map(function(p) { return { x: p.x, y: p.y }; });
+        },
+
+        trimStart: function(pts, gapPx) {
+            if (pts.length < 2) return pts;
+            var a = pts[0], b = pts[1];
+            var len = Math.hypot(b.x - a.x, b.y - a.y);
+            if (len < 4) return pts;
+            var d = Math.min(gapPx, len * 0.35);
+            pts[0] = { x: a.x + ((b.x - a.x) / len) * d, y: a.y + ((b.y - a.y) / len) * d };
+            return pts;
+        },
+
+        trimEnd: function(pts, gapPx) {
+            if (pts.length < 2) return pts;
+            var last = pts.length - 1;
+            var a = pts[last], b = pts[last - 1];
+            var len = Math.hypot(b.x - a.x, b.y - a.y);
+            if (len < 4) return pts;
+            var d = Math.min(gapPx, len * 0.35);
+            pts[last] = { x: a.x + ((b.x - a.x) / len) * d, y: a.y + ((b.y - a.y) / len) * d };
+            return pts;
+        },
+
+        isBlockDisconnectedAtNode: function(blkId, nodeId) {
+            var sw = NetworkTopology.getSwitchAtNode(nodeId);
+            if (!sw) return false;
+            var activeLeg = (sw.position === 'REVERSE') ? sw.reverseBlock : sw.normalBlock;
+            if (blkId === sw.entryBlock || blkId === activeLeg) return false;
+            return (blkId === sw.normalBlock || blkId === sw.reverseBlock);
+        },
+
+        getUnlinedBlocksMap: function() {
+            var unlined = {};
+            for (var i = 0; i < NetworkState.switches.length; i++) {
+                var sw = NetworkState.switches[i];
+                var closedLeg = (sw.position === 'REVERSE') ? sw.normalBlock : sw.reverseBlock;
+                if (closedLeg) unlined[closedLeg] = true;
+            }
+            return unlined;
+        },
+
+        getSwitchBladeSegment: function(sw, isVert) {
+            var activeId = (sw.position === 'REVERSE') ? sw.reverseBlock : sw.normalBlock;
+            var blk = NetworkTopology.getBlock(activeId);
+            if (!blk) return null;
+            var pts = this.getBlockPolyline(blk, isVert);
+            if (!pts || pts.length < 2) return null;
+            var p0, p1;
+            if (blk.fromNode === sw.nodeId) {
+                p0 = pts[0]; p1 = pts[1];
+            } else if (blk.toNode === sw.nodeId) {
+                p0 = pts[pts.length - 1]; p1 = pts[pts.length - 2];
+            } else {
+                return null;
+            }
+            var len = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+            if (len < 2) return null;
+            var bladeLen = Math.min(22, len * 0.45);
+            return {
+                x1: p0.x, y1: p0.y,
+                x2: p0.x + ((p1.x - p0.x) / len) * bladeLen,
+                y2: p0.y + ((p1.y - p0.y) / len) * bladeLen
+            };
+        },
+
+        evalBlockAt: function(pts, t) {
+            if (!pts || pts.length < 2) return { x: 0, y: 0, angle: 0 };
+            var segs = [], total = 0;
+            for (var i = 0; i < pts.length - 1; i++) {
+                var len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+                segs.push(len);
+                total += len;
+            }
+            if (total < 0.001) return { x: pts[0].x, y: pts[0].y, angle: 0 };
+            var target = Math.max(0, Math.min(1, t)) * total;
+            var acc = 0;
+            for (var s = 0; s < segs.length; s++) {
+                if (target <= acc + segs[s] || s === segs.length - 1) {
+                    var localT = segs[s] > 0 ? (target - acc) / segs[s] : 0;
+                    var a = pts[s], b = pts[s + 1];
+                    return {
+                        x: a.x + (b.x - a.x) * localT,
+                        y: a.y + (b.y - a.y) * localT,
+                        angle: Math.atan2(b.y - a.y, b.x - a.x)
+                    };
+                }
+                acc += segs[s];
+            }
+            return { x: pts[0].x, y: pts[0].y, angle: 0 };
+        },
+
+        getLitLampColors: function(sig) {
+            var colors = [];
+            if (!sig || !sig.lamps) return ['#ef4444'];
+            for (var i = 0; i < sig.lamps.length; i++) {
+                var lp = sig.lamps[i];
+                if (sig.lampStates && sig.lampStates[lp.id]) {
+                    colors.push(LAMP_HEX[(lp.color || 'red').toLowerCase()] || '#f8fafc');
+                }
+            }
+            if (colors.length === 0) colors.push('#334155');
+            return colors;
         },
 
         render: function(selectedTrainId) {
             var isVert = NetworkState.mapOrientation === 'vertical';
+            var unlined = this.getUnlinedBlocksMap();
             var out = '<g class="tm-layer-blocks">';
 
             for (var i = 0; i < NetworkState.blocks.length; i++) {
                 var blk = NetworkState.blocks[i];
-                var g = this.getBlockGeometry(blk, isVert);
-                if (!g) continue;
-                var d = g.curved
-                    ? ('M ' + g.p1.x + ' ' + g.p1.y + ' Q ' + g.mx + ' ' + g.my + ' ' + g.p2.x + ' ' + g.p2.y)
-                    : ('M ' + g.p1.x + ' ' + g.p1.y + ' L ' + g.p2.x + ' ' + g.p2.y);
+                var basePts = this.getBlockPolyline(blk, isVert);
+                if (!basePts) continue;
+                var drawPts = this.clonePts(basePts);
+                if (this.isBlockDisconnectedAtNode(blk.id, blk.fromNode)) this.trimStart(drawPts, 17);
+                if (this.isBlockDisconnectedAtNode(blk.id, blk.toNode)) this.trimEnd(drawPts, 17);
 
-                var stroke = blk.occupied ? '#ef4444' : (blk.lockedByRoute ? '#10b981' : '#334155');
-                var glow = blk.occupied ? 'filter:drop-shadow(0 0 6px rgba(239,68,68,0.85));' : (blk.lockedByRoute ? 'filter:drop-shadow(0 0 4px rgba(16,185,129,0.65));' : '');
-                out += '<path class="tm-block-hit" data-block-id="' + blk.id + '" d="' + d + '" stroke="transparent" stroke-width="24" fill="none" style="cursor:pointer;"/>';
-                out += '<path d="' + d + '" stroke="#0f172a" stroke-width="11" stroke-linecap="round" fill="none" pointer-events="none"/>';
-                out += '<path d="' + d + '" stroke="' + stroke + '" stroke-width="5" stroke-linecap="round" fill="none" style="' + glow + '" pointer-events="none"/>';
-                var mid = this.evalBlockAt(g, 0.45);
+                var dHit = 'M ' + basePts[0].x + ' ' + basePts[0].y;
+                for (var h = 1; h < basePts.length; h++) dHit += ' L ' + basePts[h].x + ' ' + basePts[h].y;
+
+                var dDraw = 'M ' + drawPts[0].x + ' ' + drawPts[0].y;
+                for (var p = 1; p < drawPts.length; p++) dDraw += ' L ' + drawPts[p].x + ' ' + drawPts[p].y;
+
+                var isUnlined = !!unlined[blk.id];
+                var stroke = blk.occupied ? '#ef4444' : (blk.lockedByRoute ? '#10b981' : (isUnlined ? '#273145' : '#38bdf8'));
+                var width = isUnlined ? 3.5 : 5;
+                var glow = blk.occupied
+                    ? 'filter:drop-shadow(0 0 6px rgba(239,68,68,0.85));'
+                    : (blk.lockedByRoute ? 'filter:drop-shadow(0 0 5px rgba(16,185,129,0.75));' : '');
+
+                out += '<path class="tm-block-hit" data-block-id="' + blk.id + '" d="' + dHit + '" stroke="transparent" stroke-width="24" fill="none" style="cursor:pointer;"/>';
+                out += '<path d="' + dDraw + '" stroke="#0b101b" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
+                out += '<path d="' + dDraw + '" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linejoin="miter" stroke-linecap="butt" fill="none" style="' + glow + '" pointer-events="none"/>';
+
+                var mid = this.evalBlockAt(basePts, 0.45);
                 var lblY = mid.y + (isVert ? 0 : 18);
-                var lblX = mid.x + (isVert ? -26 : 0);
-                out += '<text x="' + lblX + '" y="' + lblY + '" fill="' + (blk.occupied ? '#fca5a5' : '#64748b') + '" font-size="9" font-weight="700" text-anchor="middle" pointer-events="none">' + blk.id + '</text>';
+                var lblX = mid.x + (isVert ? -28 : 0);
+                var lblCol = blk.occupied ? '#fca5a5' : (isUnlined ? '#475569' : '#93c5fd');
+                out += '<text x="' + lblX + '" y="' + lblY + '" fill="' + lblCol + '" font-size="9" font-weight="700" text-anchor="middle" pointer-events="none">' + blk.id + '</text>';
             }
             out += '</g><g class="tm-layer-nodes">';
 
             for (var n = 0; n < NetworkState.nodes.length; n++) {
                 var nd = NetworkState.nodes[n];
                 var pt = this.getPt(nd, isVert);
-                out += '<circle class="tm-node-pt" data-node-id="' + nd.id + '" cx="' + pt.x + '" cy="' + pt.y + '" r="6" fill="#1e293b" stroke="#64748b" stroke-width="2" style="cursor:pointer;"/>';
+                var hasSw = !!NetworkTopology.getSwitchAtNode(nd.id);
+                if (!hasSw) {
+                    out += '<circle class="tm-node-pt" data-node-id="' + nd.id + '" cx="' + pt.x + '" cy="' + pt.y + '" r="4.5" fill="#1e293b" stroke="#64748b" stroke-width="1.5" style="cursor:pointer;"/>';
+                }
             }
             out += '</g><g class="tm-layer-switches">';
 
@@ -93,13 +215,19 @@
                 var sNd = NetworkTopology.getNode(sw.nodeId);
                 if (!sNd) continue;
                 var sp = this.getPt(sNd, isVert);
+                var blade = this.getSwitchBladeSegment(sw, isVert);
                 var isRev = sw.position === 'REVERSE';
-                var col = isRev ? '#f59e0b' : '#38bdf8';
+                var bladeCol = isRev ? '#f59e0b' : '#7dd3fc';
+                var tagX = isVert ? (sp.x + 22) : sp.x;
+                var tagY = isVert ? (sp.y + 3) : (sp.y - 14);
+
                 out += '<g class="tm-switch-btn" data-switch-id="' + sw.id + '" style="cursor:pointer;">';
-                out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="12" fill="#0f172a" stroke="' + col + '" stroke-width="2.5"/>';
-                out += '  <text x="' + sp.x + '" y="' + (sp.y + 3) + '" fill="' + col + '" font-size="9" font-weight="800" text-anchor="middle">' + (isRev ? 'R' : 'N') + '</text>';
-                out += '  <rect x="' + (sp.x - 22) + '" y="' + (sp.y - 28) + '" width="44" height="14" rx="3" fill="#111827" stroke="' + col + '" stroke-width="1"/>';
-                out += '  <text x="' + sp.x + '" y="' + (sp.y - 18) + '" fill="#e2e8f0" font-size="8" font-weight="700" text-anchor="middle">' + sw.id + (sw.locked ? '*' : '') + '</text>';
+                out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="16" fill="transparent"/>';
+                if (blade) {
+                    out += '  <line x1="' + blade.x1 + '" y1="' + blade.y1 + '" x2="' + blade.x2 + '" y2="' + blade.y2 + '" stroke="' + bladeCol + '" stroke-width="6" stroke-linecap="butt"/>';
+                }
+                out += '  <circle cx="' + sp.x + '" cy="' + sp.y + '" r="3.2" fill="#ffffff"/>';
+                out += '  <text x="' + tagX + '" y="' + tagY + '" fill="' + bladeCol + '" font-size="8.5" font-weight="700" text-anchor="middle">' + sw.id + (sw.locked ? '*' : '') + '</text>';
                 out += '</g>';
             }
             out += '</g><g class="tm-layer-signals">';
@@ -107,21 +235,29 @@
             for (var s = 0; s < NetworkState.signals.length; s++) {
                 var sig = NetworkState.signals[s];
                 var sBlk = NetworkTopology.getBlock(sig.blockId);
-                var sg = sBlk ? this.getBlockGeometry(sBlk, isVert) : null;
-                if (!sg) continue;
-                var pos = this.evalBlockAt(sg, sig.pos || 0.85);
-                var nx = -Math.sin(pos.angle) * (sig.direction === 1 ? -18 : 18);
-                var ny = Math.cos(pos.angle) * (sig.direction === 1 ? -18 : 18);
+                var ptsS = sBlk ? this.getBlockPolyline(sBlk, isVert) : null;
+                if (!ptsS) continue;
+                var pos = this.evalBlockAt(ptsS, sig.pos || 0.85);
+                var nx = -Math.sin(pos.angle) * (sig.direction === 1 ? -22 : 22);
+                var ny = Math.cos(pos.angle) * (sig.direction === 1 ? -22 : 22);
                 var sx = pos.x + nx, sy = pos.y + ny;
                 var isAct = sig.id === NetworkState.activeSignalId;
-                var lampCol = this.getSignalLampColor(sig);
+                var litCols = this.getLitLampColors(sig).slice(0, 4);
+                var pillW = Math.max(18, litCols.length * 10 + 6);
+                var pillH = 16;
 
                 out += '<g class="tm-signal-btn" data-signal-id="' + sig.id + '" style="cursor:pointer;">';
                 out += '  <line x1="' + pos.x + '" y1="' + pos.y + '" x2="' + sx + '" y2="' + sy + '" stroke="#475569" stroke-width="2"/>';
-                if (isAct) out += '  <circle cx="' + sx + '" cy="' + sy + '" r="13" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3 2"/>';
-                out += '  <circle cx="' + sx + '" cy="' + sy + '" r="9" fill="#090b10" stroke="#64748b" stroke-width="2"/>';
-                out += '  <circle cx="' + sx + '" cy="' + sy + '" r="5.5" fill="' + lampCol + '" style="filter:drop-shadow(0 0 5px ' + lampCol + ');"/>';
-                out += '  <text x="' + sx + '" y="' + (sy - 13) + '" fill="' + (isAct ? '#93c5fd' : '#cbd5e1') + '" font-size="9" font-weight="700" text-anchor="middle">' + sig.id + '</text>';
+                out += '  <rect x="' + (sx - pillW / 2) + '" y="' + (sy - pillH / 2) + '" width="' + pillW + '" height="' + pillH + '" rx="8" fill="#090b10" stroke="' + (isAct ? '#3b82f6' : '#64748b') + '" stroke-width="' + (isAct ? '2.2' : '1.6') + '"/>';
+                for (var lc = 0; lc < litCols.length; lc++) {
+                    var lx = sx - ((litCols.length - 1) * 5) + lc * 10;
+                    out += '  <circle cx="' + lx + '" cy="' + sy + '" r="3.8" fill="' + litCols[lc] + '" style="filter:drop-shadow(0 0 4px ' + litCols[lc] + ');"/>';
+                }
+                if (sig.matrix && sig.matrix.lit && sig.matrix.text) {
+                    out += '  <rect x="' + (sx + pillW / 2 + 2) + '" y="' + (sy - 7) + '" width="14" height="14" rx="2" fill="#0f172a" stroke="#e2e8f0" stroke-width="1"/>';
+                    out += '  <text x="' + (sx + pillW / 2 + 9) + '" y="' + (sy + 3) + '" fill="#ffffff" font-size="8" font-weight="800" text-anchor="middle">' + sig.matrix.text.substring(0, 2) + '</text>';
+                }
+                out += '  <text x="' + sx + '" y="' + (sy - 12) + '" fill="' + (isAct ? '#93c5fd' : '#cbd5e1') + '" font-size="9" font-weight="700" text-anchor="middle">' + sig.id + '</text>';
                 out += '</g>';
             }
             out += '</g><g class="tm-layer-trains">';
@@ -129,18 +265,19 @@
             for (var t = 0; t < NetworkState.trains.length; t++) {
                 var tr = NetworkState.trains[t];
                 var tBlk = NetworkTopology.getBlock(tr.blockId);
-                var tg = tBlk ? this.getBlockGeometry(tBlk, isVert) : null;
-                if (!tg) continue;
-                var tp = this.evalBlockAt(tg, tr.offset || 0.5);
+                var ptsT = tBlk ? this.getBlockPolyline(tBlk, isVert) : null;
+                if (!ptsT) continue;
+                var tp = this.evalBlockAt(ptsT, tr.offset || 0.5);
                 var deg = (tp.angle * 180 / Math.PI) + (tr.direction === -1 ? 180 : 0);
                 var selRing = tr.id === selectedTrainId ? 'stroke="#ffffff" stroke-width="2.2"' : 'stroke="#0f172a" stroke-width="1.5"';
+                var trLabel = tr.id + (tr.heldBySignal ? ' [HOLD]' : (' ' + (tr.maxSpeed !== undefined ? tr.maxSpeed + 'k' : '')));
 
                 out += '<g class="tm-train-btn" data-train-id="' + tr.id + '" transform="translate(' + tp.x + ',' + tp.y + ')" style="cursor:grab;">';
                 out += '  <g transform="rotate(' + deg.toFixed(1) + ')">';
-                out += '    <rect x="-18" y="-8" width="36" height="16" rx="4" fill="' + tr.color + '" ' + selRing + '/>';
+                out += '    <rect x="-18" y="-8" width="36" height="16" rx="3" fill="' + tr.color + '" ' + selRing + '/>';
                 out += '    <polygon points="12,-5 18,0 12,5" fill="#ffffff"/>';
                 out += '  </g>';
-                out += '  <text x="0" y="-13" fill="#ffffff" font-size="9" font-weight="800" text-anchor="middle">' + tr.id + (tr.heldBySignal ? ' [HOLD]' : '') + '</text>';
+                out += '  <text x="0" y="-13" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle">' + trLabel + '</text>';
                 out += '</g>';
             }
             out += '</g>';

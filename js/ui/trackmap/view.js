@@ -16,15 +16,15 @@
                 '    <button class="tm-tool-btn" data-tm-tool="train">+ Train</button>' +
                 '    <button class="tm-tool-btn" data-tm-tool="nodes">Move Nodes</button>' +
                 '    <span class="separator"></span>' +
-                '    <button class="tm-tool-btn tm-orient-btn">Horiz / Vert</button>' +
-                '    <button class="tm-tool-btn tm-run-btn"></button>' +
+                '    <button class="tm-tool-btn tm-orient-btn">Horizontal</button>' +
+                '    <button class="tm-tool-btn is-play tm-step-all-btn">Step All &rarr;</button>' +
                 '    <button class="tm-tool-btn tm-fit-btn">Fit</button>' +
                 '  </div>' +
                 '  <div class="tm-svg-wrap">' +
                 '    <svg class="tm-svg" xmlns="http://www.w3.org/2000/svg"><g class="tm-root"></g></svg>' +
                 '  </div>' +
                 '  <div class="tm-train-popover" style="display:none;"></div>' +
-                '  <div class="tm-hint-bar">Click signal to inspect, click switch to throw, drag trains between blocks.</div>' +
+                '  <div class="tm-hint-bar">Click signal to focus, click switch to throw, click train to step.</div>' +
                 '</div>';
 
             var svgWrap = win.bodyEl.querySelector('.tm-svg-wrap');
@@ -32,7 +32,6 @@
             var hint = win.bodyEl.querySelector('.tm-hint-bar');
             var trainPop = win.bodyEl.querySelector('.tm-train-popover');
             var orientBtn = win.bodyEl.querySelector('.tm-orient-btn');
-            var runBtn = win.bodyEl.querySelector('.tm-run-btn');
 
             var applyXform = function() { root.setAttribute('transform', 'translate(' + panX + ',' + panY + ') scale(' + scale + ')'); };
             var fitMap = function() {
@@ -56,8 +55,9 @@
                 var tr = selectedTrainId ? TrainSimulator.getTrain(selectedTrainId) : null;
                 if (!tr) { trainPop.style.display = 'none'; return; }
                 trainPop.style.display = 'flex';
+                var info = tr.id + ' [' + (tr.status || 'READY') + ' | Max ' + (tr.maxSpeed !== undefined ? tr.maxSpeed : 80) + ' km/h]';
                 trainPop.innerHTML =
-                    '<strong>' + tr.id + '</strong>' +
+                    '<strong>' + info + '</strong>' +
                     '<button class="tool-btn tm-t-prev">&larr; Step</button>' +
                     '<button class="tool-btn tm-t-next">Step &rarr;</button>' +
                     '<button class="tool-btn tm-t-rev">Reverse</button>' +
@@ -68,13 +68,26 @@
                 trainPop.querySelector('.tm-t-del').onclick = function() { selectedTrainId = null; TrainSimulator.removeTrain(tr.id); NetworkRuntime.onTick(); };
             };
 
+            var updateRouteSummary = function() {
+                if (tool !== 'operate') return;
+                var parts = [];
+                for (var r = 0; r < NetworkState.routes.length; r++) {
+                    if (NetworkState.routes[r].active) parts.push('Route:' + NetworkState.routes[r].id);
+                }
+                for (var w = 0; w < NetworkState.switches.length; w++) {
+                    var sw = NetworkState.switches[w];
+                    var leg = sw.position === 'REVERSE' ? sw.reverseBlock : sw.normalBlock;
+                    parts.push(sw.id + '->' + leg);
+                }
+                hint.textContent = (parts.length ? ('Lined: ' + parts.join(' | ') + '  |  ') : '') + 'Blue=Lined  Red=Occupied  Gap=Closed';
+            };
+
             var render = function() {
                 orientBtn.textContent = NetworkState.mapOrientation === 'vertical' ? 'Vertical' : 'Horizontal';
-                runBtn.textContent = NetworkState.autoRunTrains ? 'Pause Trains' : 'Run Trains';
-                runBtn.classList.toggle('is-play', !!NetworkState.autoRunTrains);
                 root.innerHTML = TrackMapRenderer.render(selectedTrainId);
                 applyXform();
                 renderTrainBar();
+                updateRouteSummary();
             };
 
             var toolBtns = win.bodyEl.querySelectorAll('[data-tm-tool]');
@@ -84,8 +97,8 @@
                     this.classList.add('active');
                     tool = this.getAttribute('data-tm-tool');
                     var msgs = {
-                        operate: 'Operate: Click signal to focus, switch to throw, drag trains.',
-                        signal: 'Add Signal: Click any track block to place a new signal.',
+                        operate: 'Operate: Click signal to focus, switch to throw, train to step.',
+                        signal: 'Add Signal: Click any track block to place a signal.',
                         branch: 'Add Branch: Click a node to attach a diverging branch & switch.',
                         train: 'Add Train: Click any track block to place a train.',
                         nodes: 'Move Nodes: Drag any track node to reshape the layout.'
@@ -98,9 +111,9 @@
                 NetworkState.mapOrientation = NetworkState.mapOrientation === 'vertical' ? 'horizontal' : 'vertical';
                 fitMap(); render(); SignalEvents.emit('state:persist');
             });
-            runBtn.addEventListener('click', function() {
-                NetworkState.autoRunTrains = !NetworkState.autoRunTrains;
-                render(); SignalEvents.emit('state:persist');
+            win.bodyEl.querySelector('.tm-step-all-btn').addEventListener('click', function() {
+                TrainSimulator.stepAllTrains();
+                NetworkRuntime.onTick();
             });
             win.bodyEl.querySelector('.tm-fit-btn').addEventListener('click', fitMap);
 
@@ -185,8 +198,8 @@
             }, { passive: false });
 
             var e1 = SignalEvents.on('network:map:updated', render);
-            var e2 = SignalEvents.on('network:trains:moved', render);
-            var e3 = SignalEvents.on('network:aspect:changed', render);
+            var e2 = SignalEvents.on('network:aspect:changed', render);
+            var e3 = SignalEvents.on('network:lamp:updated', render);
             var e4 = SignalEvents.on('network:updated', render);
             var e5 = SignalEvents.on('network:activeSignalChanged', render);
 
@@ -195,8 +208,8 @@
                 window.removeEventListener('pointermove', onMove);
                 window.removeEventListener('pointerup', onUp);
                 SignalEvents.off('network:map:updated', e1);
-                SignalEvents.off('network:trains:moved', e2);
-                SignalEvents.off('network:aspect:changed', e3);
+                SignalEvents.off('network:aspect:changed', e2);
+                SignalEvents.off('network:lamp:updated', e3);
                 SignalEvents.off('network:updated', e4);
                 SignalEvents.off('network:activeSignalChanged', e5);
             };

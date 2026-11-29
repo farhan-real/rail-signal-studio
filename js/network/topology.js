@@ -39,6 +39,15 @@
             return null;
         },
 
+        isNodeEnd: function(nodeId) {
+            var count = 0;
+            for (var i = 0; i < NetworkState.blocks.length; i++) {
+                var b = NetworkState.blocks[i];
+                if (b.fromNode === nodeId || b.toNode === nodeId) count++;
+            }
+            return count <= 1;
+        },
+
         getSwitchAtNode: function(nodeId) {
             for (var i = 0; i < NetworkState.switches.length; i++) {
                 if (NetworkState.switches[i].nodeId === nodeId) return NetworkState.switches[i];
