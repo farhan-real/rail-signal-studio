@@ -3,7 +3,7 @@
 
     var STD_CONTROLS = [
         { id: 'ModeLever', type: 'lever', label: 'Auto / Man', color: '#2e68f8', states: ['AUTO', 'MANUAL'], positions: 2, defaultValue: 0, x: 20, y: 20 },
-        { id: 'SignalLever', type: 'lever', label: 'Aspect', color: '#d92525', states: ['STOP', 'CAUT', 'ATTN', 'PROC'], positions: 4, defaultValue: 0, x: 140, y: 20 }
+        { id: 'SignalLever', type: 'lever', label: 'Aspect', color: '#d92525', states: ['STOP', 'CAUT', 'ATTN', 'PROC'], positions: 4, defaultValue: 0, x: 160, y: 20 }
     ];
 
     var CASCADE_SCRIPT = [
@@ -170,10 +170,10 @@
                         ],
                         globalControls: [
                             { id: 'SW1', type: 'lever', label: 'SW1 Facing', color: '#f0a316', states: ['NORM', 'REV'], positions: 2, defaultValue: 0, x: 20, y: 20 },
-                            { id: 'SW2', type: 'lever', label: 'SW2 Trailing', color: '#f0a316', states: ['NORM', 'REV'], positions: 2, defaultValue: 0, x: 140, y: 20 },
-                            { id: 'EmergencyStop', type: 'switch', label: 'Station Stop', states: ['RUN', 'STOP'], defaultValue: 0, x: 20, y: 140 },
-                            { id: 'MainHoldLed', type: 'led', label: 'Main Lined', colorKey: 'green', x: 140, y: 140 },
-                            { id: 'LoopLed', type: 'led', label: 'Loop Lined', colorKey: 'yellow', x: 240, y: 140 }
+                            { id: 'SW2', type: 'lever', label: 'SW2 Trailing', color: '#f0a316', states: ['NORM', 'REV'], positions: 2, defaultValue: 0, x: 160, y: 20 },
+                            { id: 'EmergencyStop', type: 'switch', label: 'Station Stop', states: ['RUN', 'STOP'], defaultValue: 0, x: 20, y: 180 },
+                            { id: 'MainHoldLed', type: 'led', label: 'Main Lined', colorKey: 'green', x: 140, y: 180 },
+                            { id: 'LoopLed', type: 'led', label: 'Loop Lined', colorKey: 'yellow', x: 260, y: 180 }
                         ],
                         interlockScript: '%% Individual Switch & Safety Interlocking\nmainloop {\n    if switch SW1 is NORMAL AND switch SW2 is NORMAL {\n        set MainHoldLed; unset LoopLed;\n        LOOP_ST.aspect DANGER;\n    } elif switch SW1 is REVERSE AND switch SW2 is REVERSE {\n        set LoopLed; unset MainHoldLed;\n        MAIN_ST.aspect DANGER;\n    } else {\n        unset MainHoldLed; unset LoopLed;\n        HOME_1.aspect DANGER; MAIN_ST.aspect DANGER; LOOP_ST.aspect DANGER;\n    }\n    if EmergencyStop is 1 {\n        HOME_1.aspect DANGER; MAIN_ST.aspect DANGER; LOOP_ST.aspect DANGER;\n    }\n}',
                         windowLayout: [
@@ -230,8 +230,8 @@
                         ],
                         globalControls: [
                             { id: 'W1', type: 'lever', label: 'Weiche W1', color: '#f0a316', states: ['GL 1', 'GL 2'], positions: 2, defaultValue: 0, x: 20, y: 20 },
-                            { id: 'W2', type: 'lever', label: 'Weiche W2', color: '#f0a316', states: ['GL 1', 'GL 2'], positions: 2, defaultValue: 0, x: 140, y: 20 },
-                            { id: 'EmergencyStop', type: 'switch', label: 'Nothalt', states: ['FREI', 'HALT'], defaultValue: 0, x: 20, y: 140 }
+                            { id: 'W2', type: 'lever', label: 'Weiche W2', color: '#f0a316', states: ['GL 1', 'GL 2'], positions: 2, defaultValue: 0, x: 160, y: 20 },
+                            { id: 'EmergencyStop', type: 'switch', label: 'Nothalt', states: ['FREI', 'HALT'], defaultValue: 0, x: 20, y: 180 }
                         ],
                         interlockScript: '%% Stellwerk (Individual Weichen Interlock)\nmainloop {\n    if switch W1 is REVERSE { ASIG_N1.aspect DANGER; }\n    else { ASIG_N2.aspect DANGER; }\n    if switch W1 is NORMAL AND switch W2 is REVERSE { ESIG_A.aspect DANGER; }\n    if switch W1 is REVERSE AND switch W2 is NORMAL { ESIG_A.aspect DANGER; }\n    if EmergencyStop is 1 {\n        ESIG_A.aspect DANGER; ASIG_N1.aspect DANGER; ASIG_N2.aspect DANGER; BKSIG_4.aspect DANGER;\n    }\n}',
                         windowLayout: [
@@ -285,8 +285,8 @@
                         ],
                         globalControls: [
                             { id: 'SW1', type: 'lever', label: 'SW1 Outer', color: '#f0a316', states: ['THROAT', 'PLAT 3'], positions: 2, defaultValue: 0, x: 20, y: 20 },
-                            { id: 'SW2', type: 'lever', label: 'SW2 Inner', color: '#f0a316', states: ['PLAT 1', 'PLAT 2'], positions: 2, defaultValue: 0, x: 140, y: 20 },
-                            { id: 'EmergencyStop', type: 'switch', label: 'All Stop', states: ['RUN', 'STOP'], defaultValue: 0, x: 20, y: 140 }
+                            { id: 'SW2', type: 'lever', label: 'SW2 Inner', color: '#f0a316', states: ['PLAT 1', 'PLAT 2'], positions: 2, defaultValue: 0, x: 160, y: 20 },
+                            { id: 'EmergencyStop', type: 'switch', label: 'All Stop', states: ['RUN', 'STOP'], defaultValue: 0, x: 20, y: 180 }
                         ],
                         interlockScript: '%% Terminal Throat Interlock\nmainloop {\n    if switch SW1 is REVERSE { SHUNT_T.aspect DANGER; P1_BUF.aspect DANGER; P2_BUF.aspect DANGER; }\n    if EmergencyStop is 1 { TERM_IN.aspect DANGER; SHUNT_T.aspect DANGER; }\n}',
                         windowLayout: [
@@ -342,8 +342,8 @@
                         ],
                         globalControls: [
                             { id: 'SW1', type: 'lever', label: 'SW1 Up Xover', color: '#f0a316', states: ['MAIN', 'CROSS'], positions: 2, defaultValue: 0, x: 20, y: 20 },
-                            { id: 'SW2', type: 'lever', label: 'SW2 Dn Xover', color: '#f0a316', states: ['MAIN', 'CROSS'], positions: 2, defaultValue: 0, x: 140, y: 20 },
-                            { id: 'EmergencyStop', type: 'switch', label: 'All Stop', states: ['RUN', 'STOP'], defaultValue: 0, x: 20, y: 140 }
+                            { id: 'SW2', type: 'lever', label: 'SW2 Dn Xover', color: '#f0a316', states: ['MAIN', 'CROSS'], positions: 2, defaultValue: 0, x: 160, y: 20 },
+                            { id: 'EmergencyStop', type: 'switch', label: 'All Stop', states: ['RUN', 'STOP'], defaultValue: 0, x: 20, y: 180 }
                         ],
                         interlockScript: '%% Individual Crossover Switch Protection\nmainloop {\n    if switch SW1 is REVERSE OR switch SW2 is REVERSE { DN_S.aspect DANGER; UP_S.aspect DANGER; }\n    if switch SW1 is REVERSE AND switch SW2 is NORMAL { UP_H.aspect DANGER; }\n    if switch SW2 is REVERSE AND switch SW1 is NORMAL { DN_H.aspect DANGER; }\n    if EmergencyStop is 1 { UP_H.aspect DANGER; UP_S.aspect DANGER; DN_H.aspect DANGER; DN_S.aspect DANGER; }\n}',
                         windowLayout: [

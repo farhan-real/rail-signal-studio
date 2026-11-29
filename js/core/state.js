@@ -110,17 +110,26 @@
         },
 
         getControlWidth: function(c) {
-            if (!c) return 100;
+            if (!c) return 110;
             if (c.type === 'knob') {
                 var states = (c.enumType && this.enums[c.enumType]) || c.states || [];
                 var maxLen = 0;
                 for (var m = 0; m < states.length; m++) {
                     if (states[m] && states[m].length > maxLen) maxLen = states[m].length;
                 }
-                return (maxLen >= 9 || states.length >= 4) ? 220 : 160;
+                return (maxLen >= 9 || states.length >= 4) ? 215 : 165;
             }
-            if (c.type === 'led') return 80;
-            return 100;
+            var lblLen = c.label ? c.label.length : 0;
+            if (c.type === 'led') return Math.max(92, lblLen * 7 + 30);
+            if (c.type === 'lever') return Math.max(104, lblLen * 7 + 34);
+            return Math.max(98, lblLen * 7 + 32);
+        },
+
+        getControlHeight: function(c) {
+            if (!c) return 120;
+            if (c.type === 'lever') return 152;
+            if (c.type === 'knob') return 134;
+            return 112;
         },
 
         load: function(data) {
@@ -202,14 +211,18 @@
                 cx = Math.round(cx / GRID) * GRID;
                 cy = Math.round(cy / GRID) * GRID;
                 var cw = this.getControlWidth(ctrl);
+                var ch = this.getControlHeight(ctrl);
 
                 for (var p = 0; p < placedBoxes.length; p++) {
                     var b = placedBoxes[p];
-                    if (Math.abs(cy - b.y) < 60 && cx < b.right) cx = b.right;
+                    if (cx < b.right && (cx + cw) > b.x && cy < b.bottom && (cy + ch) > b.y) {
+                        cx = Math.ceil((b.right + 16) / GRID) * GRID;
+                        p = -1;
+                    }
                 }
                 ctrl.x = cx;
                 ctrl.y = cy;
-                placedBoxes.push({ x: cx, y: cy, right: cx + cw });
+                placedBoxes.push({ x: cx, y: cy, right: cx + cw, bottom: cy + ch });
             }
             SignalEvents.emit('state:loaded');
         },

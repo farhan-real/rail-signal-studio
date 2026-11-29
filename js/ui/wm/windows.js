@@ -224,7 +224,7 @@
                         desk.innerHTML = '<div style="padding:14px;color:var(--text-secondary);font-size:11px;">No controls on this desk yet. Click + Lever / + Rotary / + Switch above.</div>';
                     }
                     var placed = [];
-                    var maxDeskW = Math.max(240, desk.clientWidth || 340);
+                    var maxDeskW = Math.max(260, desk.clientWidth || 340);
                     for (var i = 0; i < SignalState.controls.length; i++) {
                         var ctrl = SignalState.controls[i];
                         var body = '';
@@ -234,32 +234,42 @@
                         else if (ctrl.type === 'switch') body = ButtonControl.renderSwitch(ctrl);
                         else if (ctrl.type === 'led') body = LedControl.render(ctrl);
 
-                        var cw = SignalState.getControlWidth(ctrl);
-                        var ch = 108;
+                        var sc = ctrl.scale || 1.0;
                         var px = Math.round((ctrl.x !== undefined ? ctrl.x : 20) / 20) * 20;
                         var py = Math.round((ctrl.y !== undefined ? ctrl.y : 20) / 20) * 20;
-                        for (var p = 0; p < placed.length; p++) {
-                            var b = placed[p];
-                            if (px < b.r && (px + cw) > b.x && py < b.b && (py + ch) > b.y) {
-                                px = Math.ceil((b.r + 12) / 20) * 20;
-                                if (px + cw > maxDeskW && maxDeskW > cw + 24) {
-                                    px = 20;
-                                    py = Math.ceil((b.b + 12) / 20) * 20;
-                                }
-                                p = -1;
-                            }
-                        }
-                        ctrl.x = px; ctrl.y = py;
-                        placed.push({ x: px, y: py, r: px + cw, b: py + ch });
 
                         var wrap = document.createElement('div');
                         wrap.className = 'draggable-wrapper';
                         wrap.setAttribute('data-id', ctrl.id);
-                        var sc = ctrl.scale || 1.0;
                         wrap.style.cssText = 'left:' + px + 'px; top:' + py + 'px; transform-origin: top left;' + (sc !== 1.0 ? (' transform: scale(' + sc + ');') : '');
                         wrap.innerHTML = body;
                         if (window.ConsoleMenu) ConsoleMenu.attachDot(wrap, ctrl.id, true);
                         desk.appendChild(wrap);
+
+                        var cw = Math.round((wrap.offsetWidth || SignalState.getControlWidth(ctrl)) * sc);
+                        var ch = Math.round((wrap.offsetHeight || SignalState.getControlHeight(ctrl)) * sc);
+
+                        for (var p = 0; p < placed.length; p++) {
+                            var b = placed[p];
+                            if (px < b.r && (px + cw) > b.x && py < b.b && (py + ch) > b.y) {
+                                px = Math.ceil((b.r + 14) / 20) * 20;
+                                if (px + cw > maxDeskW && maxDeskW > cw + 24) {
+                                    px = 20;
+                                    py = Math.ceil((b.b + 14) / 20) * 20;
+                                }
+                                p = -1;
+                            }
+                        }
+                        if (px !== 20 && (px + cw) > maxDeskW && placed.length > 0 && maxDeskW > cw + 24) {
+                            var maxBottom = 20;
+                            for (var mb = 0; mb < placed.length; mb++) maxBottom = Math.max(maxBottom, placed[mb].b);
+                            px = 20;
+                            py = Math.ceil((maxBottom + 14) / 20) * 20;
+                        }
+                        ctrl.x = px; ctrl.y = py;
+                        wrap.style.left = px + 'px';
+                        wrap.style.top = py + 'px';
+                        placed.push({ x: px, y: py, r: px + cw, b: py + ch });
                     }
                     for (var t = 0; t < SignalState.texts.length; t++) {
                         var txt = SignalState.texts[t];
