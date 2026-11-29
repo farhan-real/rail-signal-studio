@@ -269,12 +269,31 @@
                 var selRing = tr.id === selectedTrainId ? 'stroke="#ffffff" stroke-width="2.2"' : 'stroke="#0f172a" stroke-width="1.5"';
                 var trLabel = tr.id + (tr.heldBySignal ? ' [HOLD]' : (' ' + (tr.maxSpeed !== undefined ? tr.maxSpeed + 'k' : '')));
 
+                var ux = Math.cos(tp.angle), uy = Math.sin(tp.angle);
+                if (ux < 0) { ux = -ux; uy = -uy; }
+                var lblX = 0, lblY = -14, lblAnchor = 'middle';
+                if (Math.abs(uy) < 0.15) {
+                    var halfBoxY = Math.abs(19 * uy) + Math.abs(9 * ux);
+                    lblX = 0;
+                    lblY = -(halfBoxY + 5);
+                    lblAnchor = 'middle';
+                } else if (Math.abs(ux) < 0.2) {
+                    lblX = 15;
+                    lblY = 3;
+                    lblAnchor = 'start';
+                } else {
+                    var dist = 16;
+                    lblX = uy * dist;
+                    lblY = -ux * dist;
+                    lblAnchor = (uy >= 0) ? 'start' : 'end';
+                }
+
                 out += '<g class="tm-train-btn" data-train-id="' + tr.id + '" transform="translate(' + tp.x + ',' + tp.y + ')" style="cursor:grab;">';
                 out += '  <g transform="rotate(' + deg.toFixed(1) + ')">';
                 out += '    <rect x="-18" y="-8" width="36" height="16" rx="3" fill="' + tr.color + '" ' + selRing + '/>';
                 out += '    <polygon points="12,-5 18,0 12,5" fill="#ffffff"/>';
                 out += '  </g>';
-                out += '  <text x="0" y="-13" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle">' + trLabel + '</text>';
+                out += '  <text x="' + lblX.toFixed(1) + '" y="' + lblY.toFixed(1) + '" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="' + lblAnchor + '" paint-order="stroke" stroke="#020617" stroke-width="3" stroke-linejoin="round">' + trLabel + '</text>';
                 out += '</g>';
             }
             out += '</g>';
