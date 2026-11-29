@@ -234,7 +234,13 @@
             window.addEventListener('pointerup', onUp);
             svgWrap.addEventListener('wheel', function(e) {
                 e.preventDefault();
-                scale = Math.min(3.0, Math.max(0.25, scale * (e.deltaY > 0 ? 0.9 : 1.1)));
+                var oldScale = scale;
+                var newScale = Math.min(3.0, Math.max(0.25, oldScale * (e.deltaY > 0 ? 0.9 : 1.1)));
+                var cx = (svgWrap.clientWidth || 400) / 2;
+                var cy = (svgWrap.clientHeight || 220) / 2;
+                panX = cx - (cx - panX) * (newScale / oldScale);
+                panY = cy - (cy - panY) * (newScale / oldScale);
+                scale = newScale;
                 applyXform();
             }, { passive: false });
 

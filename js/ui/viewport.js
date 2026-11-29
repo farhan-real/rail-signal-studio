@@ -184,30 +184,38 @@
                 }
             }, { passive: true });
 
+            var zoomCenter = function(targetScale) {
+                var w = container.clientWidth || (window.innerWidth / 2);
+                var h = container.clientHeight || (window.innerHeight / 2);
+                var oldScale = self.scale;
+                var newScale = Math.min(3.5, Math.max(0.1, targetScale));
+                var cx = w / 2, cy = h / 2;
+                self.panX = cx - (cx - self.panX) * (newScale / oldScale);
+                self.panY = cy - (cy - self.panY) * (newScale / oldScale);
+                self.scale = newScale;
+                self.scheduleTransform();
+            };
+
             container.addEventListener('touchmove', function(e) {
                 if (e.touches.length === 2 && self.initialDistance > 0) {
                     if (e.cancelable) e.preventDefault();
                     var dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-                    self.scale = Math.min(3.5, Math.max(0.1, self.baseScale * (dist / self.initialDistance)));
-                    self.scheduleTransform();
+                    zoomCenter(self.baseScale * (dist / self.initialDistance));
                 }
             }, { passive: false });
 
             container.addEventListener('wheel', function(e) {
                 e.preventDefault();
                 var delta = e.deltaY > 0 ? 0.9 : 1.1;
-                self.scale = Math.min(3.5, Math.max(0.1, self.scale * delta));
-                self.scheduleTransform();
+                zoomCenter(self.scale * delta);
             }, { passive: false });
 
             document.getElementById('btnZoomIn').addEventListener('click', function() {
-                self.scale = Math.min(3.5, self.scale * 1.2);
-                self.scheduleTransform();
+                zoomCenter(self.scale * 1.2);
             });
 
             document.getElementById('btnZoomOut').addEventListener('click', function() {
-                self.scale = Math.max(0.1, self.scale / 1.2);
-                self.scheduleTransform();
+                zoomCenter(self.scale / 1.2);
             });
 
             document.getElementById('btnZoomReset').addEventListener('click', function() {

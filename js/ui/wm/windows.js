@@ -98,8 +98,18 @@
                 WindowManager.syncLayoutState();
                 fitView(); renderSvg();
             });
-            win.bodyEl.querySelector('.wm-z-in').addEventListener('click', function() { scale = Math.min(3.0, scale * 1.2); applyXform(); });
-            win.bodyEl.querySelector('.wm-z-out').addEventListener('click', function() { scale = Math.max(0.12, scale / 1.2); applyXform(); });
+            var zoomCenter = function(factor) {
+                var oldScale = scale;
+                var newScale = Math.min(3.0, Math.max(0.12, oldScale * factor));
+                var cx = (ctn.clientWidth || 260) / 2;
+                var cy = (ctn.clientHeight || 240) / 2;
+                panX = cx - (cx - panX) * (newScale / oldScale);
+                panY = cy - (cy - panY) * (newScale / oldScale);
+                scale = newScale;
+                applyXform();
+            };
+            win.bodyEl.querySelector('.wm-z-in').addEventListener('click', function() { zoomCenter(1.2); });
+            win.bodyEl.querySelector('.wm-z-out').addEventListener('click', function() { zoomCenter(1 / 1.2); });
             win.bodyEl.querySelector('.wm-z-fit').addEventListener('click', fitView);
 
             ctn.addEventListener('pointerdown', function(e) { dragging = true; sx = e.clientX - panX; sy = e.clientY - panY; });
@@ -107,7 +117,7 @@
             var onUp = function() { dragging = false; };
             window.addEventListener('pointermove', onMove);
             window.addEventListener('pointerup', onUp);
-            ctn.addEventListener('wheel', function(e) { e.preventDefault(); scale = Math.min(3, Math.max(0.12, scale * (e.deltaY > 0 ? 0.9 : 1.1))); applyXform(); }, { passive: false });
+            ctn.addEventListener('wheel', function(e) { e.preventDefault(); zoomCenter(e.deltaY > 0 ? 0.9 : 1.1); }, { passive: false });
 
             var updateLamp = function(sigId, lid, visible) {
                 var sig = getSig();
