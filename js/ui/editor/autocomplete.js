@@ -12,7 +12,8 @@
         keywords: [
             'aspect', 'set', 'unset', 'matrix', 'mainloop', 'loop', 'if', 'elif',
             'else', 'is', 'blink', 'timer', 'next', 'prev', 'jump', 'label', 'int',
-            'enum', 'group', 'end', 'resume', 'after', 'nextaction', 'delay', 'AND', 'OR', 'NOT'
+            'enum', 'group', 'end', 'resume', 'after', 'nextaction', 'delay', 'AND', 'OR', 'NOT',
+            'block', 'switch', 'route', 'occupied', 'clear', 'normal', 'reverse', 'active', 'override'
         ],
 
         init: function(textarea) {
@@ -37,6 +38,28 @@
             items.push({ word: 'ALL', kind: 'builtin' });
             items.push({ word: 'FEATHERS', kind: 'builtin' });
             items.push({ word: 'MATRIX', kind: 'builtin' });
+            items.push({ word: 'next.aspect', kind: 'network' });
+            items.push({ word: 'prev.aspect', kind: 'network' });
+            items.push({ word: 'next2.aspect', kind: 'network' });
+            items.push({ word: 'block next occupied', kind: 'network' });
+
+            if (window.NetworkState && NetworkState.mode === 'network') {
+                NetworkState.signals.forEach(function(s) {
+                    items.push({ word: s.id + '.aspect', kind: 'signal' });
+                });
+                NetworkState.switches.forEach(function(sw) {
+                    items.push({ word: sw.id, kind: 'switch' });
+                });
+                NetworkState.blocks.forEach(function(b) {
+                    items.push({ word: b.id, kind: 'block' });
+                });
+                NetworkState.routes.forEach(function(r) {
+                    items.push({ word: r.id, kind: 'route' });
+                });
+                NetworkState.globalControls.forEach(function(gc) {
+                    items.push({ word: gc.id, kind: 'global' });
+                });
+            }
 
             SignalState.lamps.forEach(function(l) { items.push({ word: l.id, kind: 'lamp' }); });
             SignalState.feathers.forEach(function(f) { items.push({ word: f.id, kind: 'feather' }); });
@@ -62,7 +85,7 @@
             var pos = ta.selectionStart;
             var val = ta.value;
             var leftText = val.substring(0, pos);
-            var match = leftText.match(/([A-Za-z0-9_]+)$/);
+            var match = leftText.match(/([A-Za-z0-9_.]+)$/);
 
             if (!match || match[0].length < 1) { this.close(); return; }
             this.currentWord = match[0];

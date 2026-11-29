@@ -246,12 +246,34 @@
             return false;
         },
 
+        __deskTarget: null,
+
         setControlValue: function(controlId, value) {
+            if (window.NetworkState && NetworkState.mode === 'network' && this.__deskTarget) {
+                if (this.__deskTarget === 'global') {
+                    NetworkState.setGlobalControlValue(controlId, value);
+                    return;
+                }
+                var tSig = NetworkState.getSignal(this.__deskTarget);
+                if (tSig) {
+                    tSig.controlValues[controlId] = value;
+                    if (tSig.id === NetworkState.activeSignalId) this.controlValues[controlId] = value;
+                    SignalEvents.emit('control:changed', { id: controlId, value: value, signalId: tSig.id });
+                    return;
+                }
+            }
             this.controlValues[controlId] = value;
             SignalEvents.emit('control:changed', { id: controlId, value: value });
         },
 
-        getControlValue: function(controlId) { return this.controlValues[controlId]; },
+        getControlValue: function(controlId) {
+            if (window.NetworkState && NetworkState.mode === 'network' && this.__deskTarget) {
+                if (this.__deskTarget === 'global') return NetworkState.globalControlValues[controlId];
+                var tSig = NetworkState.getSignal(this.__deskTarget);
+                if (tSig) return tSig.controlValues[controlId];
+            }
+            return this.controlValues[controlId];
+        },
         getVar: function(name) { return this.variables[name]; },
         setVar: function(name, val) { this.variables[name] = val; },
 

@@ -1,14 +1,16 @@
-# Rail Signal Scripting Language
+# Rail Signal Studio
 
-Welcome to the complete guide and syntax reference for **Rail Signal Studio**. Whether you are wiring your first two-aspect home signal or designing a multi-route junction interlocking with directional feathers, 5x7 matrix stencils, timed overrides, and panel indicator repeaters, this documentation covers every keyword, operator, and execution rule.
+Welcome to the guide and reference for **Rail Signal Studio**. You can use it in two ways:
+- **Signal Mode:** Design and script a single railway signal with custom target plates, optical lamps, junction feathers, a 5x7 route matrix, and an interlocking control desk.
+- **Network Mode:** Connect multiple named signals on an interactive track map (horizontal or vertical) with switches, routes, moving trains, block occupancy detection, shared station interlock code, and a magnetic multi-window workspace.
 
-> **New to Rail Signal Studio?** Start with [Your First Signal in 60 Seconds](#your-first-signal-in-60-seconds), then read Chapters 1 through 3 in order. Looking up a specific command? Jump straight to the [Complete Syntax Cheat Sheet](#complete-syntax-cheat-sheet) or use the sidebar search box.
+> **New here?** Try [Your First Signal in 60 Seconds](#your-first-signal-in-60-seconds) or [Your First Network in 60 Seconds](#your-first-network-in-60-seconds). Use the sidebar search box anytime to look up a keyword or feature.
 
 ## Contents
 
 - [How the Simulator Executes Scripts](#how-the-simulator-executes-scripts)
 - [Your First Signal in 60 Seconds](#your-first-signal-in-60-seconds)
-- [Understanding the Two-Part Script Model](#understanding-the-two-part-script-model)
+- [Your First Network in 60 Seconds](#your-first-network-in-60-seconds)
 - [Documentation Roadmap](#documentation-roadmap)
 - [Complete Syntax Cheat Sheet](#complete-syntax-cheat-sheet)
 
@@ -16,28 +18,25 @@ Welcome to the complete guide and syntax reference for **Rail Signal Studio**. W
 
 ## How the Simulator Executes Scripts
 
-Rail Signal Studio models railway interlocking using a **deterministic 20 TPS (ticks per second) scan engine** decoupled from screen rendering:
+Rail Signal Studio runs on a **deterministic 20 TPS (ticks per second) scan clock** (every 50ms), separate from screen rendering:
 
-1. **Compile Phase (When You Click `Apply`):**
-   - The **Lexer** strips `//` and `/* ... */` comments, identifies `%%` visual sections, and tokenizes keywords, identifiers, numbers, time literals, and strings.
-   - The **Parser** builds an Abstract Syntax Tree (AST) containing all top-level declarations (`int`, `enum`, `group`, `aspect`) and runtime blocks (`mainloop`).
-   - The **Runtime** initializes all variables, groups, and enums, resets active timers, and automatically applies the **first `aspect`** declared in your script as the startup indication.
-2. **20 TPS Continuous Clock (Every 50ms):**
-   - Every 50 milliseconds, the runtime checks whether a `resume after` latch is active.
-   - If not latched, it evaluates every `mainloop` block from top to bottom in the exact order they appear in your script.
-   - After evaluating all `mainloop` blocks, it updates all `blink` phases using the system clock (`now % (rate * 2) < rate`).
+1. **Compile Phase (Clicking `Apply`):**
+   - The **Lexer** strips comments, marks `%%` sections, and reads keywords, numbers, time literals, dotted references (`next.aspect`, `S1.RED`), and strings.
+   - The **Parser** builds an AST of declarations (`int`, `enum`, `group`, `aspect`) and `mainloop` blocks.
+   - Each signal initializes its variables and displays its first declared `aspect` on startup.
+2. **20 TPS Network & Signal Scan (Every 50ms):**
+   - In **Network Mode**, the **Common Interlock** script runs first so station overrides, route rules, and switch positions update immediately.
+   - Next, every signal evaluates its own `mainloop` blocks using live switch positions, neighboring signal aspects (`next`, `prev`, `next2`, `prev2`), and block occupancy.
+   - If the Interlock script commands an aspect override on a signal during that tick, the signal safely holds that override.
+   - Finally, active `blink` timers pulse and auto-running trains advance along track blocks.
 3. **Instant Control Reactivity:**
-   - Moving a lever, turning a rotary knob, flipping a toggle switch, or pressing a pushbutton immediately triggers an evaluation tick (without waiting 50ms) and clears any `resume after nextaction` latch if the input value becomes non-zero.
-4. **Hardware-Friendly Diffing:**
-   - Calling `aspect PROCEED;` or `set RED;` on every 50ms tick does **not** redraw the SVG canvas unless an individual lamp, feather, LED, or matrix text actually changed state.
+   - Moving a lever, turning a knob, toggling a switch, or clicking a track switch on the map triggers an immediate evaluation tick without waiting 50ms.
 
 ---
 
 ## Your First Signal in 60 Seconds
 
-Suppose you created a signal head with two lamps (`RED` and `GREEN`) and placed a 2-position lever named `SignalLever` on the Interlocking Control Desk.
-
-Open the **Aspect Logic** drawer (`</>` icon) and enter:
+In **Signal** mode, open the **Aspect Logic** drawer (`</>`) and enter:
 
 ```text
 %% Aspect Definitions
@@ -61,22 +60,18 @@ mainloop {
 }
 ```
 
-Click **Apply**:
-- Immediately, `SignalLever` is at position `0`, so the signal displays steady **Red** (`DANGER`) and the desk badge reads `DANGER`.
-- Click or drag `SignalLever` to position `1`: the signal instantly switches to **Green** (`PROCEED`) and the desk badge updates to `PROCEED`.
+Click **Apply**. Moving `SignalLever` between notch `0` and `1` switches the signal immediately between **Red** (`DANGER`) and **Green** (`PROCEED`).
 
 ---
 
-## Understanding the Two-Part Script Model
+## Your First Network in 60 Seconds
 
-Every Rail Signal Studio script separates **what an aspect looks like** from **when that aspect is shown**:
-
-| Layer | Purpose | Example Keywords |
-| :--- | :--- | :--- |
-| **1. Declarations** | Define reusable presets, data types, and lamp bundles | `aspect`, `int`, `enum`, `group` |
-| **2. Evaluation (`mainloop`)** | Continuously inspect desk controls and apply outputs | `mainloop`, `if`, `elif`, `else`, `set`, `unset`, `blink`, `delay`, `resume` |
-
-You can divide a long script into clean visual cards using `%% Section Name` headers, and you can write **multiple `mainloop` blocks** (for example: one for main aspects, one for route feathers and matrix, and one for desk indicator LEDs).
+1. Click **Network** in the top bar (or pick **Layout: Station Junction & Loop** from the **Layouts...** dropdown).
+2. The workspace switches to magnetic floating/tiled windows: **Track Layout Map**, **Station Control Desk**, **Signal View**, and **Network / Interlock** panels.
+3. Click **Run Trains** on the Track Map toolbar (or drag a train onto any block):
+   - Occupied blocks glow **red**.
+   - Behind the train, signals automatically cascade through **Danger -> Caution -> Attention -> Proceed**.
+4. Click a switch badge (`SW1`) on the map or turn **Station Route** on the desk to throw the turnoutâ€”signals and `next` lookups immediately follow the new route.
 
 ---
 
@@ -84,41 +79,35 @@ You can divide a long script into clean visual cards using `%% Section Name` hea
 
 | Chapter | Focus | Recommended For |
 | :--- | :--- | :--- |
-| [1. Basics & Structure](basics.md) | Lexical rules, comments, `%%` sections, identifiers, time literals, semicolons | Everyone starting out |
-| [2. Aspects, Lamps & Outputs](aspects.md) | `aspect` blocks, `set`, `unset`, `ALL`, `blink`, fail-safe priority order | Learning signal indications |
-| [3. Conditions & Interlocking](conditions.md) | `mainloop`, `if`/`elif`/`else`, `is`/`is NOT`, `set` checks, `AND`/`OR`/`NOT` | Writing interlocking rules |
-| [4. Variables, Enums & Groups](variables.md) | `int`, `enum`, rotary knob binding, `group` batching, `=` assignments | Scaling multi-route scripts |
-| [5. Timing, Delays & Jumps](flow.md) | Non-blocking `delay`, `resume after`, `nextaction`, `label`/`jump`, `end` | Sequences, timers, overrides |
-| [6. Lamps, Feathers & Matrix](components.md) | Signal head lamps, single-route feathers, `1x`/`2x` 5x7 route matrix | Junctions & route indicators |
-| [7. Desk Controls & Editor](controls.md) | Levers, knobs, switches, buttons, panel LEDs, linter, autocomplete | Control desk & IDE workflow |
-| [8. Recipes & Troubleshooting](examples.md) | Complete annotated presets and solutions to common mistakes | Copying proven patterns |
+| [Modes, Layouts & Windows](modes.md) | Switching Signal/Network modes, layout templates, magnetic window snapping | Getting around the workspace |
+| [1. Basics & Structure](basics.md) | Comments, `%%` sections, identifiers, time literals, semicolons | Everyone starting out |
+| [2. Aspects, Lamps & Outputs](aspects.md) | `aspect` blocks, `set`, `unset`, `ALL`, `blink`, fail-safe order | Learning signal indications |
+| [3. Conditions & Interlocking](conditions.md) | `mainloop`, `if`/`elif`/`else`, `is`/`is NOT`, `AND`/`OR`/`NOT` | Writing interlocking rules |
+| [4. Variables, Enums & Groups](variables.md) | `int`, `enum`, knob binding, `group` batching, `=` assignments | Scaling complex scripts |
+| [5. Timing, Delays & Jumps](flow.md) | Non-blocking `delay`, `resume after`, `nextaction`, `label`/`jump` | Sequences, timers, overrides |
+| [6. Lamps, Feathers & Matrix](components.md) | Optical lamps, junction feathers, `1x`/`2x` 5x7 route matrix | Junctions & route indicators |
+| [7. Desk Controls & Editor](controls.md) | Levers, knobs, switches, buttons, LEDs, linter, autocomplete | Control desk & editor tools |
+| [8. Track Map, Switches & Trains](trackmap.md) | Horizontal/vertical map, branches, trains, presets vs custom code | Building & running networks |
+| [9. Network & Interlock Scripting](network.md) | `next`/`prev`, `block`, `switch`, `route`, `override`, interlock code | Multi-signal & station logic |
+| [10. Recipes & Troubleshooting](examples.md) | Single-signal and network examples plus common fixes | Copying proven patterns |
 
 ---
 
 ## Complete Syntax Cheat Sheet
 
-| Category | Keyword / Construct | Syntax Example | Notes |
+| Category | Construct | Example | Notes |
 | :--- | :--- | :--- | :--- |
 | **Structure** | Visual section | `%% Route Interlocking` | Draws a divider card in the editor |
-| **Comments** | Single / Multi-line | `// note` or `/* note */` | Ignored during compilation |
-| **Definitions** | Aspect preset | `aspect CAUTION { unset ALL; set YELLOW; }` | Static lamp/matrix configuration |
-| **Definitions** | Integer variable | `int speed = 45;` | Global integer state |
-| **Definitions** | Enum type | `enum Route { MAIN, LOOP };` | Named constants; binds to knobs |
-| **Definitions** | Enum variable | `Route active = MAIN;` | Typed state variable |
-| **Definitions** | Component group | `group Shunt { W1, W2 };` | Batch lamps, feathers, or LEDs |
-| **Execution** | Main scan loop | `mainloop { ... }` | Runs every 50ms (`loop` alias works) |
-| **Execution** | Early tick exit | `end;` | Stops current `mainloop` for this tick |
-| **Branching** | Conditional block | `if A is 1 { ... } elif B is 2 { ... } else { ... }` | `else if` also supported |
-| **Branching** | Label & jump | `label Stop; ... jump Stop;` | `goto` alias works; 120-step guard |
-| **Conditions** | Control / var match | `Lever1 is 0` / `Knob is NOT MAIN` | Case-insensitive; ignores `_` and spaces |
-| **Conditions** | Numeric compare | `speed > 60` / `speed < 30` | Compares numbers or variables |
-| **Conditions** | Output check | `RED set` / `FEATHERS is set` / `aspect is DANGER` | Checks current live lamp/aspect state |
-| **Logic** | Boolean ops | `NOT`, `AND`, `OR`, `( ... )` | Precedence: `()` > `NOT` > `AND` > `OR` |
-| **Outputs** | Apply aspect | `aspect PROCEED;` | Applies aspect without flicker |
-| **Outputs** | Steady on / off | `set RED;` / `unset RED;` / `unset ALL;` | Works on lamps, feathers, LEDs, groups |
-| **Outputs** | Blink output | `blink YELLOW 400ms;` | Half-period in ms (`400ms` ON / `400ms` OFF) |
-| **Outputs** | Route matrix | `matrix = "L1";` / `set matrix "M";` / `unset matrix;` | `1x` (1 char) or `2x` (2 chars) |
-| **Assignment** | Runtime update | `speed = 80;` / `RouteKnob = MAIN;` | Updates vars, controls, or lamps |
-| **Timing** | Branch delay | `delay 2s;` | Non-blocking; resets if branch exits |
-| **Timing** | Timed latch | `resume after 5s;` | Holds state & blinks for duration |
-| **Timing** | Input latch | `resume after nextaction;` | Holds until next non-zero input |
+| **Comments** | Single / Block | `// note` or `/* note */` | Ignored during compilation |
+| **Definitions** | Aspect / Var / Enum / Group | `aspect DANGER { unset ALL; set RED; }` | Also `int x = 0;`, `enum R { A, B };`, `group G { L1, L2 };` |
+| **Execution** | Scan loop & exit | `mainloop { ... }` / `end;` | Runs at 20 TPS (`loop` alias works) |
+| **Branching** | Conditionals & jumps | `if A is 1 { ... } elif B is 2 { ... } else { ... }` | `label L; ... jump L;` (`goto` works) |
+| **Logic** | Operators | `NOT`, `AND`, `OR`, `( ... )` | Precedence: `()` > `NOT` > `AND` > `OR` |
+| **Outputs** | Aspect, steady, blink | `aspect PROCEED;` / `set RED;` / `blink Y1 400ms;` | `unset ALL;` clears lamps, feathers, LEDs, matrix |
+| **Matrix** | 5x7 stencil text | `matrix = "L1";` / `set matrix "M";` / `unset matrix;` | `1x` (1 char) or `2x` (2 chars) |
+| **Timing** | Delays & latches | `delay 2s;` / `resume after 5s;` / `resume after nextaction;` | Non-blocking on the 50ms clock |
+| **Network: Signals** | Neighbor & named reads | `if next.aspect is DANGER` / `if S2.RED set` | `next`, `prev`, `next2`, `prev2` follow switches |
+| **Network: Blocks** | Track occupancy | `if block next occupied` / `if block B1 clear` | Targets: `current`, `next`, `prev`, `next2`, `prev2`, or block ID |
+| **Network: Switches** | Read & throw turnouts | `if switch SW1 is REVERSE` / `SW1 = REVERSE;` | Values: `NORMAL` or `REVERSE` |
+| **Network: Routes** | Read & set routes | `if route MAIN_ROUTE is ACTIVE` / `set route MAIN_ROUTE;` | Sets switches and locks route blocks |
+| **Interlock** | Override signals | `S1.aspect DANGER;` / `override S1.aspect DANGER;` | Prevents signal's own loop from overwriting on that tick |

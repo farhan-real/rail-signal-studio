@@ -1,0 +1,200 @@
+.wm-desktop {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #080a0f;
+    background-image:
+        radial-gradient(rgba(46, 104, 248, 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+    min-height: 0;
+}
+
+.wm-window {
+    position: absolute;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    min-width: 180px;
+    min-height: 120px;
+    transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.wm-window.is-focused {
+    border-color: #3f558a;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(46, 104, 248, 0.35);
+}
+
+.wm-window.is-minimized {
+    height: 34px !important;
+    min-height: 34px !important;
+}
+
+.wm-window.is-minimized .wm-body,
+.wm-window.is-minimized .wm-resize-handle {
+    display: none;
+}
+
+.wm-titlebar {
+    height: 34px;
+    background: #111521;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    gap: 6px;
+    cursor: grab;
+    touch-action: none;
+    flex-shrink: 0;
+}
+
+.wm-titlebar:active { cursor: grabbing; }
+
+.wm-title-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+}
+
+.wm-title-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+}
+
+.wm-title-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wm-target-select {
+    background: #1a2030;
+    border: 1px solid var(--border-color);
+    color: #93c5fd;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 2px 5px;
+    max-width: 130px;
+    outline: none;
+    cursor: pointer;
+}
+
+.wm-win-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.wm-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.wm-btn:hover {
+    background: #232a3e;
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.wm-btn-close:hover {
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+.wm-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+.wm-resize-handle {
+    position: absolute;
+    z-index: 20;
+    touch-action: none;
+}
+.wm-resize-n { top: -3px; left: 8px; right: 8px; height: 7px; cursor: n-resize; }
+.wm-resize-s { bottom: -3px; left: 8px; right: 8px; height: 7px; cursor: s-resize; }
+.wm-resize-w { left: -3px; top: 8px; bottom: 8px; width: 7px; cursor: w-resize; }
+.wm-resize-e { right: -3px; top: 8px; bottom: 8px; width: 7px; cursor: e-resize; }
+.wm-resize-nw { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nw-resize; }
+.wm-resize-ne { top: -3px; right: -3px; width: 12px; height: 12px; cursor: ne-resize; }
+.wm-resize-sw { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: sw-resize; }
+.wm-resize-se { bottom: -3px; right: -3px; width: 12px; height: 12px; cursor: se-resize; }
+
+.wm-snap-preview {
+    position: absolute;
+    background: rgba(46, 104, 248, 0.18);
+    border: 2px solid rgba(96, 165, 250, 0.85);
+    border-radius: 8px;
+    pointer-events: none;
+    z-index: 900;
+    display: none;
+    transition: all 0.1s ease;
+}
+
+.wm-snap-guide {
+    position: absolute;
+    background: rgba(59, 130, 246, 0.85);
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.9);
+    pointer-events: none;
+    z-index: 950;
+}
+
+.wm-snap-popover {
+    position: fixed;
+    background: #141926;
+    border: 1px solid var(--border-highlight);
+    border-radius: 6px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: 4px;
+    z-index: 1200;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+}
+
+.wm-snap-tile-btn {
+    background: #1c2334;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: 4px;
+    padding: 6px 3px;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+}
+
+.wm-snap-tile-btn:hover {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+}

@@ -3,16 +3,16 @@
 
     var SignalHighlighter = {
         keywords: [
-            'ASPECT', 'MAINLOOP', 'LOOP', 'IF', 'ELIF', 'ELSE', 'TIMER', 'INT', 'ENUM', 'GROUP'
+            'ASPECT', 'MAINLOOP', 'LOOP', 'IF', 'ELIF', 'ELSE', 'TIMER', 'INT', 'ENUM', 'GROUP', 'BLOCK', 'TRACK', 'SWITCH', 'ROUTE'
         ],
         commands: [
-            'SET', 'UNSET', 'BLINK', 'DELAY', 'RESUME', 'AFTER', 'NEXTACTION', 'ONNEXTACTION', 'JUMP', 'GOTO', 'LABEL', 'END', 'NEXT', 'PREV'
+            'SET', 'UNSET', 'BLINK', 'DELAY', 'RESUME', 'AFTER', 'NEXTACTION', 'ONNEXTACTION', 'JUMP', 'GOTO', 'LABEL', 'END', 'NEXT', 'PREV', 'OVERRIDE'
         ],
         logic: [
             'IS', 'AND', 'OR', 'NOT'
         ],
         builtins: [
-            'ALL', 'FEATHERS', 'FEATHER', 'MATRIX'
+            'ALL', 'FEATHERS', 'FEATHER', 'MATRIX', 'OCCUPIED', 'CLEAR', 'NORMAL', 'REVERSE', 'ACTIVE', 'LOCKED', 'CURRENT', 'NEXT2', 'PREV2'
         ],
         lampColors: [
             'RED', 'YELLOW', 'GREEN', 'WHITE', 'VIOLET', 'BLUE', 'YELLOW1', 'YELLOW2',
@@ -58,7 +58,7 @@
                 return { html: '<span class="syntax-section">' + this.escape(line) + '</span>', inBlockComment: false };
             }
 
-            var regex = /(\/\*[\s\S]*?\*\/)|(\/\*[\s\S]*$)|(\/\/.*$)|(".*?")|(\b\d+(?:ms|s)?\b)|(\b[A-Za-z0-9_]+\b)|([{}();=,><+\-])|(\s+)|([^A-Za-z0-9_\s{}();=,><+\-]+)/g;
+            var regex = /(\/\*[\s\S]*?\*\/)|(\/\*[\s\S]*$)|(\/\/.*$)|(".*?")|(\b\d+(?:\.\d+)?(?:ms|s)?\b)|([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)|([{}();=,><+\-])|(\s+)|([^A-Za-z0-9_.\s{}();=,><+\-]+)/g;
             var match, html = '', prevWord = '', stillBlock = false;
 
             while ((match = regex.exec(line)) !== null) {

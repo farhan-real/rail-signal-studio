@@ -27,7 +27,7 @@
                     continue;
                 }
 
-                var regex = /"([^"]*)"|([A-Za-z0-9_]+)|([{};=(),><+\-])|([^\s]+)/g;
+                var regex = /"([^"]*)"|([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)|([{};=(),><+\-])|([^\s]+)/g;
                 var match;
 
                 while ((match = regex.exec(cleanLine)) !== null) {
@@ -48,7 +48,7 @@
                     else if (val === '<') type = 'LT';
                     else if (val === '+') type = 'PLUS';
                     else if (val === '-') type = 'MINUS';
-                    else if (/^[0-9]+(ms|s)?$/.test(val)) type = 'TIME_OR_NUM';
+                    else if (/^[0-9]+(?:\.[0-9]+)?(ms|s)?$/.test(val)) type = 'TIME_OR_NUM';
                     else {
                         var upper = val.toUpperCase();
                         var keywords = [
@@ -56,7 +56,9 @@
                             'LOOP', 'IF', 'ELIF', 'ELSE', 'IS', 'BLINK', 'TIMER',
                             'NEXT', 'PREV', 'JUMP', 'GOTO', 'LABEL', 'INT',
                             'ENUM', 'GROUP', 'END', 'SECTION', 'RESUME',
-                            'AFTER', 'NEXTACTION', 'ONNEXTACTION', 'DELAY', 'AND', 'OR', 'NOT'
+                            'AFTER', 'NEXTACTION', 'ONNEXTACTION', 'DELAY', 'AND', 'OR', 'NOT',
+                            'BLOCK', 'TRACK', 'SWITCH', 'ROUTE', 'OCCUPIED', 'CLEAR',
+                            'NORMAL', 'REVERSE', 'ACTIVE', 'LOCKED', 'OVERRIDE'
                         ];
                         if (keywords.indexOf(upper) !== -1) {
                             type = upper;

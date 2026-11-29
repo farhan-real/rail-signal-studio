@@ -6,7 +6,9 @@
             'ASPECT', 'SET', 'UNSET', 'MATRIX', 'MAINLOOP', 'LOOP', 'IF', 'ELIF',
             'ELSE', 'IS', 'BLINK', 'TIMER', 'NEXT', 'PREV', 'JUMP', 'GOTO', 'LABEL',
             'INT', 'ENUM', 'GROUP', 'END', 'SECTION', 'RESUME', 'AFTER',
-            'NEXTACTION', 'ONNEXTACTION', 'DELAY', 'AND', 'OR', 'NOT'
+            'NEXTACTION', 'ONNEXTACTION', 'DELAY', 'AND', 'OR', 'NOT',
+            'BLOCK', 'TRACK', 'SWITCH', 'ROUTE', 'OCCUPIED', 'CLEAR',
+            'NORMAL', 'REVERSE', 'ACTIVE', 'LOCKED', 'OVERRIDE'
         ],
 
         lint: function(source) {
@@ -52,6 +54,22 @@
                 if (!name) return false;
                 var u = String(name).toUpperCase();
                 if (u === 'ALL' || u === 'FEATHERS' || u === 'FEATHER' || u === 'MATRIX' || u === 'ASPECT') return true;
+                if (u === 'NEXT' || u === 'PREV' || u === 'NEXT2' || u === 'PREV2' || u === 'NEXTNEXT' || u === 'PREVPREV' || u === 'CURRENT' || u === 'SELF') return true;
+                if (u === 'OCCUPIED' || u === 'CLEAR' || u === 'NORMAL' || u === 'REVERSE' || u === 'ACTIVE' || u === 'ROUTE') return true;
+                if (u.indexOf('.') !== -1) {
+                    var dHead = u.split('.')[0];
+                    if (dHead === 'NEXT' || dHead === 'PREV' || dHead === 'NEXT2' || dHead === 'PREV2' || dHead === 'NEXTNEXT' || dHead === 'PREVPREV') return true;
+                    if (window.NetworkState && NetworkState.getSignal(dHead)) return true;
+                }
+                if (window.NetworkState && NetworkState.mode === 'network') {
+                    if (NetworkState.getSignal(u)) return true;
+                    if (window.NetworkTopology && (NetworkTopology.getSwitch(u) || NetworkTopology.getBlock(u) || NetworkTopology.getRoute(u))) return true;
+                    if (NetworkState.globalControls.some(function(gc) {
+                        if (gc.states && gc.states.some(function(st) { return String(st).toUpperCase() === u; })) return true;
+                        return gc.id.toUpperCase() === u || (gc.label && gc.label.toUpperCase() === u);
+                    })) return true;
+                    if (NetworkState.interlockVariables && NetworkState.interlockVariables[name] !== undefined) return true;
+                }
                 if (declaredAspects[u] || declaredVars[u] || declaredEnums[u] || declaredGroups[u]) return true;
                 if (SignalState.lamps.some(function(l) { return l.id.toUpperCase() === u; })) return true;
                 if (SignalState.feathers.some(function(f) { return f.id.toUpperCase() === u; })) return true;

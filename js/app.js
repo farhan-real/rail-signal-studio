@@ -20,15 +20,91 @@
 
         init: function() {
             this.bindPresets();
+            if (window.NetworkState) NetworkState.initTemplates();
+            if (window.WindowManager) WindowManager.init();
             ViewportUI.init();
             CreatorUI.init();
             ConsoleUI.init();
             EditorUI.init();
 
             this.bindHeader();
+            this.bindNetworkUI();
             this.bindLibraryModal();
             this.bindPersistence();
             this.loadInitial();
+        },
+
+        setMode: function(mode) {
+            var isNet = (mode === 'network');
+            NetworkState.mode = isNet ? 'network' : 'signal';
+            document.body.classList.toggle('mode-network', isNet);
+            document.body.classList.toggle('mode-signal', !isNet);
+            var bSig = document.getElementById('btnModeSignal');
+            var bNet = document.getElementById('btnModeNetwork');
+            if (bSig) bSig.classList.toggle('active', !isNet);
+            if (bNet) bNet.classList.toggle('active', isNet);
+
+            if (isNet) {
+                SignalRuntime.stop();
+                var cc = document.getElementById('creatorContent');
+                if (cc) cc.innerHTML = '';
+                if (NetworkState.signals.length === 0) {
+                    NetworkPresets.applyLayoutTemplate('abs_corridor');
+                    return;
+                }
+                NetworkRuntime.compileAll();
+                WindowManager.loadLayout(NetworkState.windowLayout);
+                this.updateHeaderTitle(NetworkState.networkName || 'Network');
+            } else {
+                NetworkRuntime.stopClock();
+                WindowManager.clear();
+                this.updateHeaderTitle(SignalState.name || 'Signal');
+                if (EditorUI && EditorUI.compile) EditorUI.compile();
+                ViewportUI.centerView();
+            }
+            SignalEvents.emit('state:persist');
+        },
+
+        bindNetworkUI: function() {
+            var self = this;
+            var bSig = document.getElementById('btnModeSignal');
+            var bNet = document.getElementById('btnModeNetwork');
+            if (bSig) bSig.addEventListener('click', function() { self.setMode('signal'); });
+            if (bNet) bNet.addEventListener('click', function() { self.setMode('network'); });
+
+            var laySel = document.getElementById('layoutSelector');
+            if (laySel) {
+                laySel.addEventListener('change', function() {
+                    if (!this.value) return;
+                    NetworkPresets.applyLayoutTemplate(this.value);
+                    self.setMode(NetworkState.mode);
+                    this.value = '';
+                });
+            }
+
+            var winBtn = document.getElementById('btnWindowMenu');
+            var winDrop = document.getElementById('windowMenuDropdown');
+            if (winBtn && winDrop) {
+                winBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var r = winBtn.getBoundingClientRect();
+                    winDrop.style.top = (r.bottom + 4) + 'px';
+                    winDrop.style.left = Math.max(8, Math.min(window.innerWidth - 190, r.left)) + 'px';
+                    winDrop.classList.toggle('open');
+                });
+                window.addEventListener('pointerdown', function(e) {
+                    if (!winDrop.contains(e.target) && e.target !== winBtn) winDrop.classList.remove('open');
+                });
+                winDrop.querySelectorAll('.wm-dropdown-item').forEach(function(item) {
+                    item.addEventListener('click', function() {
+                        winDrop.classList.remove('open');
+                        var act = this.getAttribute('data-wm-action');
+                        if (act === 'autotile') { WindowManager.autoTile(); return; }
+                        var tp = this.getAttribute('data-wm-add');
+                        if (tp) WindowManager.openWindow({ type: tp, title: this.textContent.replace('+ ', ''), target: tp === 'controldesk' ? 'global' : 'active' });
+                    });
+                });
+            }
         },
 
         bindPresets: function() {
@@ -86,12 +162,18 @@
             });
 
             document.getElementById('btnQuickSave').addEventListener('click', function() {
-                SignalStorage.saveNamed(SignalState.name || 'Custom Signal');
-                alert('Saved ' + SignalState.name + ' successfully.');
+                if (NetworkState.mode === 'network') {
+                    SignalStorage.saveNetworkNamed(NetworkState.networkName || 'Rail Network');
+                    alert('Saved network ' + NetworkState.networkName + ' successfully.');
+                } else {
+                    SignalStorage.saveNamed(SignalState.name || 'Custom Signal');
+                    alert('Saved ' + SignalState.name + ' successfully.');
+                }
             });
 
             document.getElementById('btnExport').addEventListener('click', function() {
-                SignalStorage.exportJson();
+                if (NetworkState.mode === 'network') SignalStorage.exportNetworkJson();
+                else SignalStorage.exportJson();
             });
 
             var fileIn = document.getElementById('fileImporter');
@@ -101,10 +183,14 @@
 
             fileIn.addEventListener('change', function(e) {
                 if (e.target.files && e.target.files[0]) {
-                    SignalStorage.importFile(e.target.files[0], function(err, data) {
+                    SignalStorage.importFile(e.target.files[0], function(err, data, isNet) {
                         if (err) {
                             alert('Import error: ' + err.message);
+                        } else if (isNet) {
+                            NetworkState.loadNetwork(data);
+                            self.setMode('network');
                         } else {
+                            self.setMode('signal');
                             SignalState.load(data);
                             self.updateHeaderTitle(data.name || 'Imported Signal');
                             presetSelect.value = '';
@@ -189,10 +275,12 @@
 
         bindPersistence: function() {
             SignalEvents.on('state:persist', function() {
-                SignalStorage.saveDraft();
+                if (window.NetworkState && NetworkState.mode === 'network') SignalStorage.saveNetworkDraft();
+                else SignalStorage.saveDraft();
             });
             window.addEventListener('beforeunload', function() {
-                SignalStorage.saveDraft();
+                if (window.NetworkState && NetworkState.mode === 'network') SignalStorage.saveNetworkDraft();
+                else SignalStorage.saveDraft();
             });
         },
 

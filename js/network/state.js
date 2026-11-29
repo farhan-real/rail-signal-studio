@@ -1,0 +1,292 @@
+(function(window) {
+    'use strict';
+
+    var SIGNAL_FIELDS = [
+        'id', 'name', 'mast', 'shapes', 'lamps', 'feathers', 'featherBase',
+        'matrix', 'controls', 'texts', 'groups', 'variables', 'enums',
+        'script', 'currentAspect', 'lampStates', 'controlValues'
+    ];
+
+    function deepClone(obj) {
+        return obj ? JSON.parse(JSON.stringify(obj)) : obj;
+    }
+
+    var NetworkState = {
+        mode: 'signal',
+        activeLayoutTemplate: 'simple_signal',
+        networkName: 'Rail Network',
+        mapOrientation: 'horizontal',
+        autoRunTrains: false,
+        respectSignals: true,
+
+        interlockScript: '',
+        interlockVariables: {},
+        interlockEnums: {},
+        interlockGroups: {},
+
+        templates: {},
+        signals: [],
+        nodes: [],
+        blocks: [],
+        switches: [],
+        routes: [],
+        trains: [],
+
+        globalControls: [],
+        globalTexts: [],
+        globalControlValues: {},
+        globalLampStates: {},
+        activeSignalId: null,
+        windowLayout: [],
+        eventLog: [],
+
+        initTemplates: function() {
+            if (Object.keys(this.templates).length > 0) return;
+            var map = [
+                { id: 'indian', name: 'Indian 4-Aspect MACLS', src: window.PresetIndian },
+                { id: 'british', name: 'British 4-Aspect + Matrix', src: window.PresetBritish },
+                { id: 'french', name: 'French SNCF Combined', src: window.PresetFrench },
+                { id: 'dwarf', name: 'Ground Dwarf Shunt', src: window.PresetDwarf }
+            ];
+            for (var i = 0; i < map.length; i++) {
+                if (map[i].src) this.registerTemplateFromPreset(map[i].id, map[i].name, map[i].src);
+            }
+        },
+
+        registerTemplateFromPreset: function(id, name, preset) {
+            var p = deepClone(preset || {});
+            this.templates[id] = {
+                id: id,
+                name: name || p.name || id,
+                mast: p.mast || { type: 'tubular', height: 380, x: 0, y: -20, platform: true, ladder: true },
+                shapes: p.shapes || [],
+                lamps: p.lamps || [],
+                feathers: p.feathers || [],
+                featherBase: p.featherBase || { enabled: false },
+                matrix: p.matrix || { enabled: false, size: '1x', showBase: true },
+                controls: p.controls || [],
+                texts: p.texts || [],
+                script: p.script || ''
+            };
+        },
+
+        createSignalFromTemplate: function(opts) {
+            this.initTemplates();
+            opts = opts || {};
+            var tplId = opts.templateId || 'indian';
+            var tpl = this.templates[tplId] || this.templates.indian || {};
+            var sigId = opts.id || ('SIG_' + (this.signals.length + 1));
+
+            var sig = {
+                id: sigId,
+                name: opts.name || sigId,
+                templateId: tplId,
+                useTemplateCode: opts.useTemplateCode !== undefined ? !!opts.useTemplateCode : true,
+                blockId: opts.blockId || null,
+                direction: opts.direction !== undefined ? opts.direction : 1,
+                pos: opts.pos !== undefined ? opts.pos : 0.85,
+                mast: deepClone(tpl.mast || { type: 'tubular', height: 380, x: 0, y: -20, platform: true, ladder: true }),
+                shapes: deepClone(tpl.shapes || []),
+                lamps: deepClone(tpl.lamps || []),
+                feathers: deepClone(tpl.feathers || []),
+                featherBase: deepClone(tpl.featherBase || { enabled: false }),
+                matrix: deepClone(tpl.matrix || { enabled: false, size: '1x', showBase: true }),
+                controls: opts.controls ? deepClone(opts.controls) : deepClone(tpl.controls || []),
+                texts: opts.texts ? deepClone(opts.texts) : deepClone(tpl.texts || []),
+                groups: {},
+                variables: {},
+                enums: {},
+                script: opts.script !== undefined ? opts.script : (tpl.script || ''),
+                currentAspect: 'UNSET',
+                lampStates: {},
+                controlValues: {}
+            };
+
+            for (var i = 0; i < sig.lamps.length; i++) sig.lampStates[sig.lamps[i].id] = false;
+            for (var f = 0; f < sig.feathers.length; f++) sig.lampStates[sig.feathers[f].id] = false;
+            for (var c = 0; c < sig.controls.length; c++) {
+                sig.controlValues[sig.controls[c].id] = sig.controls[c].defaultValue !== undefined ? sig.controls[c].defaultValue : 0;
+            }
+            return sig;
+        },
+
+        getEffectiveScript: function(sig) {
+            if (!sig) return '';
+            if (sig.useTemplateCode && sig.templateId && this.templates[sig.templateId]) {
+                return this.templates[sig.templateId].script || '';
+            }
+            return sig.script || '';
+        },
+
+        applyTemplateToSignal: function(sigId, tplId, syncScript) {
+            var sig = this.getSignal(sigId);
+            var tpl = this.templates[tplId];
+            if (!sig || !tpl) return;
+            sig.templateId = tplId;
+            sig.mast = deepClone(tpl.mast);
+            sig.shapes = deepClone(tpl.shapes);
+            sig.lamps = deepClone(tpl.lamps);
+            sig.feathers = deepClone(tpl.feathers);
+            sig.featherBase = deepClone(tpl.featherBase);
+            sig.matrix = deepClone(tpl.matrix);
+            if (syncScript) {
+                sig.script = tpl.script || '';
+                sig.useTemplateCode = true;
+            }
+            sig.lampStates = {};
+            for (var i = 0; i < sig.lamps.length; i++) sig.lampStates[sig.lamps[i].id] = false;
+            for (var f = 0; f < sig.feathers.length; f++) sig.lampStates[sig.feathers[f].id] = false;
+            if (this.activeSignalId === sig.id) this.loadSignalIntoGlobalState(sig);
+            SignalEvents.emit('network:updated');
+        },
+
+        getSignal: function(idOrName) {
+            if (!idOrName) return null;
+            var u = String(idOrName).toUpperCase();
+            for (var i = 0; i < this.signals.length; i++) {
+                var s = this.signals[i];
+                if (s.id.toUpperCase() === u || (s.name && s.name.toUpperCase() === u)) return s;
+            }
+            return null;
+        },
+
+        getActiveSignal: function() {
+            return this.getSignal(this.activeSignalId) || this.signals[0] || null;
+        },
+
+        setActiveSignal: function(sigId) {
+            var prev = this.getSignal(this.activeSignalId);
+            if (prev && this.mode === 'network') this.saveGlobalStateToSignal(prev);
+            var next = this.getSignal(sigId);
+            if (!next) return;
+            this.activeSignalId = next.id;
+            this.loadSignalIntoGlobalState(next);
+            SignalEvents.emit('network:activeSignalChanged', next.id);
+        },
+
+        loadSignalIntoGlobalState: function(sig) {
+            if (!sig || !window.SignalState) return;
+            var copy = deepClone(sig);
+            copy.script = this.getEffectiveScript(sig);
+            SignalState.load(copy);
+        },
+
+        saveGlobalStateToSignal: function(sig) {
+            if (!sig || !window.SignalState) return;
+            for (var i = 0; i < SIGNAL_FIELDS.length; i++) {
+                var k = SIGNAL_FIELDS[i];
+                if (k === 'id' || k === 'name') continue;
+                if (k === 'script' && sig.useTemplateCode) continue;
+                sig[k] = deepClone(SignalState[k]);
+            }
+        },
+
+        withSignalContext: function(sig, fn) {
+            if (!sig || !window.SignalState) return fn();
+            var backup = {};
+            for (var i = 0; i < SIGNAL_FIELDS.length; i++) {
+                var k = SIGNAL_FIELDS[i];
+                backup[k] = SignalState[k];
+                SignalState[k] = sig[k];
+            }
+            try {
+                return fn();
+            } finally {
+                for (var j = 0; j < SIGNAL_FIELDS.length; j++) {
+                    var k2 = SIGNAL_FIELDS[j];
+                    SignalState[k2] = backup[k2];
+                }
+            }
+        },
+
+        setGlobalControlValue: function(id, val) {
+            this.globalControlValues[id] = val;
+            SignalEvents.emit('network:globalControlChanged', { id: id, value: val });
+        },
+
+        setGlobalLamp: function(id, lit) {
+            var b = !!lit;
+            if (this.globalLampStates[id] === b) return;
+            this.globalLampStates[id] = b;
+            SignalEvents.emit('network:globalLampUpdated', { id: id, lit: b });
+        },
+
+        log: function(msg, level) {
+            this.eventLog.unshift({
+                time: new Date().toLocaleTimeString(),
+                level: level || 'info',
+                message: msg
+            });
+            if (this.eventLog.length > 60) this.eventLog.length = 60;
+            SignalEvents.emit('network:log', this.eventLog[0]);
+        },
+
+        loadNetwork: function(data) {
+            this.initTemplates();
+            if (!data) return;
+            this.networkName = data.networkName || 'Rail Network';
+            this.mapOrientation = data.mapOrientation || 'horizontal';
+            this.interlockScript = data.interlockScript || '';
+            this.interlockVariables = deepClone(data.interlockVariables || {});
+            this.interlockEnums = deepClone(data.interlockEnums || {});
+            this.interlockGroups = deepClone(data.interlockGroups || {});
+            if (data.templates) {
+                for (var tk in data.templates) this.templates[tk] = deepClone(data.templates[tk]);
+            }
+            this.nodes = deepClone(data.nodes || []);
+            this.blocks = deepClone(data.blocks || []);
+            this.switches = deepClone(data.switches || []);
+            this.routes = deepClone(data.routes || []);
+            this.trains = deepClone(data.trains || []);
+            this.signals = deepClone(data.signals || []);
+            this.globalControls = deepClone(data.globalControls || []);
+            this.globalTexts = deepClone(data.globalTexts || []);
+            this.globalControlValues = deepClone(data.globalControlValues || {});
+            this.globalLampStates = deepClone(data.globalLampStates || {});
+            for (var g = 0; g < this.globalControls.length; g++) {
+                var gc = this.globalControls[g];
+                if (this.globalControlValues[gc.id] === undefined) {
+                    this.globalControlValues[gc.id] = gc.defaultValue !== undefined ? gc.defaultValue : 0;
+                }
+            }
+            this.windowLayout = deepClone(data.windowLayout || []);
+            this.autoRunTrains = !!data.autoRunTrains;
+            this.respectSignals = data.respectSignals !== undefined ? !!data.respectSignals : true;
+            this.activeSignalId = data.activeSignalId || (this.signals[0] ? this.signals[0].id : null);
+
+            if (window.TrainSimulator) TrainSimulator.recomputeOccupancy();
+            var act = this.getActiveSignal();
+            if (act && this.mode === 'network') this.loadSignalIntoGlobalState(act);
+            SignalEvents.emit('network:loaded');
+        },
+
+        packNetwork: function() {
+            var act = this.getActiveSignal();
+            if (act && this.mode === 'network') this.saveGlobalStateToSignal(act);
+            return {
+                version: 2,
+                mode: this.mode,
+                activeLayoutTemplate: this.activeLayoutTemplate,
+                networkName: this.networkName,
+                mapOrientation: this.mapOrientation,
+                autoRunTrains: this.autoRunTrains,
+                respectSignals: this.respectSignals,
+                interlockScript: this.interlockScript,
+                templates: deepClone(this.templates),
+                nodes: deepClone(this.nodes),
+                blocks: deepClone(this.blocks),
+                switches: deepClone(this.switches),
+                routes: deepClone(this.routes),
+                trains: deepClone(this.trains),
+                signals: deepClone(this.signals),
+                globalControls: deepClone(this.globalControls),
+                globalTexts: deepClone(this.globalTexts),
+                globalControlValues: deepClone(this.globalControlValues),
+                windowLayout: deepClone(this.windowLayout),
+                activeSignalId: this.activeSignalId
+            };
+        }
+    };
+
+    window.NetworkState = NetworkState;
+})(window);

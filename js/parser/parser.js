@@ -21,6 +21,39 @@
                 if (peek().type === 'LPAREN') { next(); var expr = parseOr(); match('RPAREN'); return expr; }
                 if (peek().type === 'NOT') { next(); return { type: 'NOT', expr: parsePrimary() }; }
 
+                if ((peek().type === 'BLOCK' || peek().type === 'TRACK') && tokens[pos + 1] && tokens[pos + 1].type !== 'IS') {
+                    next();
+                    var bTarget = (next() || {}).value || 'next';
+                    if (peek().type === 'IS') next();
+                    var bNeg = false;
+                    if (peek().type === 'NOT') { next(); bNeg = true; }
+                    var bState = (next() || {}).value || 'OCCUPIED';
+                    var bNode = { type: 'BLOCK_STATE', target: bTarget, state: bState };
+                    return bNeg ? { type: 'NOT', expr: bNode } : bNode;
+                }
+
+                if (peek().type === 'SWITCH' && tokens[pos + 1] && tokens[pos + 1].type !== 'IS') {
+                    next();
+                    var swTarget = (next() || {}).value || '';
+                    if (peek().type === 'IS') next();
+                    var swNeg = false;
+                    if (peek().type === 'NOT') { next(); swNeg = true; }
+                    var swPos = (next() || {}).value || 'NORMAL';
+                    var swNode = { type: 'SWITCH_STATE', target: swTarget, state: swPos };
+                    return swNeg ? { type: 'NOT', expr: swNode } : swNode;
+                }
+
+                if (peek().type === 'ROUTE' && tokens[pos + 1] && tokens[pos + 1].type !== 'IS') {
+                    next();
+                    var rtTarget = (next() || {}).value || '';
+                    if (peek().type === 'IS') next();
+                    var rtNeg = false;
+                    if (peek().type === 'NOT') { next(); rtNeg = true; }
+                    var rtState = (next() || {}).value || 'ACTIVE';
+                    var rtNode = { type: 'ROUTE_STATE', target: rtTarget, state: rtState };
+                    return rtNeg ? { type: 'NOT', expr: rtNode } : rtNode;
+                }
+
                 if (peek().type === 'ASPECT') {
                     next();
                     if (peek().type === 'IS') {
@@ -159,8 +192,38 @@
                     next(); var asp = (next() || {}).value || ''; match('SEMI');
                     return { op: 'aspect', target: asp, line: tok.line };
                 }
+                if (tok.type === 'SWITCH' && tokens[pos + 1] && tokens[pos + 1].type !== 'EQUALS') {
+                    next();
+                    var swCmdId = (next() || {}).value || '';
+                    if (peek().type === 'EQUALS') match('EQUALS');
+                    var swCmdVal = (next() || {}).value || 'NORMAL';
+                    match('SEMI');
+                    return { op: 'switch_set', target: swCmdId, value: swCmdVal, line: tok.line };
+                }
+                if (tok.type === 'ROUTE' && tokens[pos + 1] && tokens[pos + 1].type !== 'EQUALS') {
+                    next();
+                    var rtCmdId = (next() || {}).value || '';
+                    if (peek().type === 'EQUALS') match('EQUALS');
+                    var rtCmdVal = (next() || {}).value || 'ACTIVE';
+                    match('SEMI');
+                    return { op: 'route_set', target: rtCmdId, value: rtCmdVal, line: tok.line };
+                }
+                if (tok.type === 'OVERRIDE') {
+                    next();
+                    var ovLeft = (next() || {}).value || '';
+                    var ovSig = ovLeft.indexOf('.') !== -1 ? ovLeft.split('.')[0] : ovLeft;
+                    if (peek().type === 'ASPECT') next();
+                    var ovAsp = (next() || {}).value || '';
+                    match('SEMI');
+                    return { op: 'net_aspect', signal: ovSig, target: ovAsp, line: tok.line };
+                }
                 if (tok.type === 'SET') {
                     next(); var sLamp = next();
+                    if (sLamp && sLamp.type === 'ROUTE') {
+                        var srId = (next() || {}).value || '';
+                        if (peek().type === 'SEMI') match('SEMI');
+                        return { op: 'route_set', target: srId, value: 'ACTIVE', line: tok.line };
+                    }
                     if (sLamp && sLamp.type === 'MATRIX') {
                         if (peek().type !== 'SEMI' && peek().type !== 'EOF' && peek().type !== 'RBRACE') {
                             if (peek().type === 'EQUALS') match('EQUALS');
@@ -171,14 +234,29 @@
                         if (peek().type === 'SEMI') match('SEMI');
                         return { op: 'matrix_set', line: tok.line };
                     }
+                    if (sLamp && sLamp.value && sLamp.value.indexOf('.') !== -1) {
+                        var sParts = sLamp.value.split('.');
+                        if (peek().type === 'SEMI') match('SEMI');
+                        return { op: 'net_set', signal: sParts[0], target: sParts[1], line: tok.line };
+                    }
                     if (peek().type === 'SEMI') match('SEMI');
                     return { op: 'set', target: (sLamp || {}).value || '', line: tok.line };
                 }
                 if (tok.type === 'UNSET') {
                     next(); var uLamp = next();
+                    if (uLamp && uLamp.type === 'ROUTE') {
+                        var urId = (next() || {}).value || '';
+                        if (peek().type === 'SEMI') match('SEMI');
+                        return { op: 'route_set', target: urId, value: 'CLEAR', line: tok.line };
+                    }
                     if (uLamp && uLamp.type === 'MATRIX') {
                         if (peek().type === 'SEMI') match('SEMI');
                         return { op: 'matrix_unset', line: tok.line };
+                    }
+                    if (uLamp && uLamp.value && uLamp.value.indexOf('.') !== -1) {
+                        var uParts = uLamp.value.split('.');
+                        if (peek().type === 'SEMI') match('SEMI');
+                        return { op: 'net_unset', signal: uParts[0], target: uParts[1], line: tok.line };
                     }
                     if (peek().type === 'SEMI') match('SEMI');
                     return { op: 'unset', target: (uLamp || {}).value || '', line: tok.line };
@@ -197,6 +275,15 @@
                 if (tok.type === 'JUMP' || tok.type === 'GOTO') {
                     next(); var jTarget = (next() || {}).value || ''; match('SEMI');
                     return { op: 'jump', target: jTarget, line: tok.line };
+                }
+                if (tok.type === 'IDENT' && tok.value.indexOf('.') !== -1) {
+                    var dotParts = tok.value.split('.');
+                    if (dotParts[1] && dotParts[1].toUpperCase() === 'ASPECT' && tokens[pos + 1] && tokens[pos + 1].type !== 'EQUALS') {
+                        next();
+                        var dotAsp = (next() || {}).value || '';
+                        match('SEMI');
+                        return { op: 'net_aspect', signal: dotParts[0], target: dotAsp, line: tok.line };
+                    }
                 }
                 if (tok.type === 'IDENT' && tokens[pos + 1] && tokens[pos + 1].type === 'EQUALS') {
                     var varId = next().value; next();

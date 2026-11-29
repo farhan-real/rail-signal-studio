@@ -1,5 +1,6 @@
 - **Getting Started**
   - [Home & Quick Start](README.md)
+  - [Modes, Layouts & Windows](modes.md)
   - [Open Live Simulator](https://farhan-real.github.io/rail-signal-studio/)
 
 - **Core Language**
@@ -13,5 +14,9 @@
   - [6. Lamps, Feathers & Matrix](components.md)
   - [7. Desk Controls & Editor](controls.md)
 
+- **Multi-Signal Network**
+  - [8. Track Map, Switches & Trains](trackmap.md)
+  - [9. Network & Interlock Scripting](network.md)
+
 - **Cookbook**
-  - [8. Recipes & Troubleshooting](examples.md)
+  - [10. Recipes & Troubleshooting](examples.md)
