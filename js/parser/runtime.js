@@ -316,7 +316,7 @@
                 if (String(asp.unsets[u]).toUpperCase() === 'ALL') { unsetsAll = true; break; }
             }
             if (unsetsAll) {
-                var units = this.getAllUnits();
+                var units = SignalState.lamps || [];
                 for (var i = 0; i < units.length; i++) {
                     if (!sMap[units[i].id.toUpperCase()] && SignalState.getLamp(units[i].id)) return false;
                 }

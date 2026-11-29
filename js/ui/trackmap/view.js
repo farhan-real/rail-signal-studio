@@ -51,21 +51,45 @@
                 applyXform();
             };
 
+            trainPop.innerHTML =
+                '<strong class="tm-t-info"></strong>' +
+                '<button class="tool-btn tm-t-prev">&larr; Step</button>' +
+                '<button class="tool-btn tm-t-next">Step &rarr;</button>' +
+                '<button class="tool-btn tm-t-rev">Reverse</button>' +
+                '<button class="tool-btn tm-t-del" style="color:#f87171;">Remove</button>';
+            var trainInfoEl = trainPop.querySelector('.tm-t-info');
+            trainPop.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
+            trainPop.querySelector('.tm-t-prev').addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!selectedTrainId) return;
+                TrainSimulator.stepTrainManual(selectedTrainId, false);
+                NetworkRuntime.onTick();
+            });
+            trainPop.querySelector('.tm-t-next').addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!selectedTrainId) return;
+                TrainSimulator.stepTrainManual(selectedTrainId, true);
+                NetworkRuntime.onTick();
+            });
+            trainPop.querySelector('.tm-t-rev').addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!selectedTrainId) return;
+                TrainSimulator.reverseTrain(selectedTrainId);
+            });
+            trainPop.querySelector('.tm-t-del').addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!selectedTrainId) return;
+                var delId = selectedTrainId;
+                selectedTrainId = null;
+                TrainSimulator.removeTrain(delId);
+                NetworkRuntime.onTick();
+            });
+
             var renderTrainBar = function() {
                 var tr = selectedTrainId ? TrainSimulator.getTrain(selectedTrainId) : null;
                 if (!tr) { trainPop.style.display = 'none'; return; }
                 trainPop.style.display = 'flex';
-                var info = tr.id + ' [' + (tr.status || 'READY') + ' | Max ' + (tr.maxSpeed !== undefined ? tr.maxSpeed : 80) + ' km/h]';
-                trainPop.innerHTML =
-                    '<strong>' + info + '</strong>' +
-                    '<button class="tool-btn tm-t-prev">&larr; Step</button>' +
-                    '<button class="tool-btn tm-t-next">Step &rarr;</button>' +
-                    '<button class="tool-btn tm-t-rev">Reverse</button>' +
-                    '<button class="tool-btn tm-t-del" style="color:#f87171;">Remove</button>';
-                trainPop.querySelector('.tm-t-prev').onclick = function() { TrainSimulator.stepTrainManual(tr.id, false); NetworkRuntime.onTick(); };
-                trainPop.querySelector('.tm-t-next').onclick = function() { TrainSimulator.stepTrainManual(tr.id, true); NetworkRuntime.onTick(); };
-                trainPop.querySelector('.tm-t-rev').onclick = function() { TrainSimulator.reverseTrain(tr.id); };
-                trainPop.querySelector('.tm-t-del').onclick = function() { selectedTrainId = null; TrainSimulator.removeTrain(tr.id); NetworkRuntime.onTick(); };
+                trainInfoEl.textContent = tr.id + ' [' + (tr.status || 'READY') + ' | Max ' + (tr.maxSpeed !== undefined ? tr.maxSpeed : 80) + ' km/h]';
             };
 
             var updateRouteSummary = function() {
