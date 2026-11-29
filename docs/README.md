@@ -66,12 +66,12 @@ Click **Apply**. Moving `SignalLever` between notch `0` and `1` switches the sig
 
 ## Your First Network in 60 Seconds
 
-1. Click **Network** in the top bar (or pick **Layout: Station Junction & Loop** from the **Layouts...** dropdown).
-2. The workspace switches to magnetic floating/tiled windows: **Track Layout Map**, **Station Control Desk**, **Signal View**, and **Network / Interlock** panels.
-3. Click **Run Trains** on the Track Map toolbar (or drag a train onto any block):
+1. Click **Network** in the center of the top bar, then pick **Layout: Station Junction & Loop** from the Layout selector on the right.
+2. The workspace opens magnetic floating/tiled windows across your workspaces (**Track Layout Map**, **Control Desk**, **Signal View**, **Signal Script Editor**, **Interlock Script Editor**, and **Network & Presets**).
+3. Click **`+ Train`** on the Track Map toolbar to place a train on any block, then click **`Step All ->`** (or click a train and use **`Step ->`**):
    - Occupied blocks glow **red**.
    - Behind the train, signals automatically cascade through **Danger -> Caution -> Attention -> Proceed**.
-4. Click a switch badge (`SW1`) on the map or turn **Station Route** on the desk to throw the turnoutâ€”signals and `next` lookups immediately follow the new route.
+4. Click switch `SW1` on the map or turn the **Route** knob on the Control Desk to throw the turnout—signals and `next` lookups immediately follow the new route.
 
 ---
 

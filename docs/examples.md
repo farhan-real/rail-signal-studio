@@ -175,5 +175,5 @@ mainloop {
 | **`next.aspect` never matches** | Signals are facing opposite directions or separated by an open switch | Check signal direction on the Track Map and verify switch `SW1` points onto the connected block |
 | **Signal ignores its own script in Network Mode** | Common **Interlock** script is overriding it (`S1.aspect DANGER;`) or `block next occupied` is active | Check **Interlock Script Editor** and **Track Map** occupancy (red blocks) |
 | **Editing one signal changed other signals** | Signal is in **Using Preset Code** mode and you clicked **Update Preset** | Click **Using Preset Code (Click to Customize)** to detach that signal into Custom Code |
-| **Train stops and shows `[HOLD]`** | Stop at Red Signals (ATP) is active and the signal ahead is at `DANGER` | Clear the block ahead, throw the route switch, or uncheck **Stop at Red Signals** in **Network & Presets -> Trains** |
+| **Train stops and shows `[HOLD]`** | The signal ahead is commanding `STOP` (`DANGER` / `Hp0`) or the block ahead is occupied | Clear the block ahead, throw the route switch, or switch that signal's `ModeLever` to `MANUAL` and clear it via `SignalLever` |
 | **Switch refuses to throw** | Switch shows `*` (locked by an active route) | Clear the active route in **Network & Presets -> Switches** or via `unset route ...;` |

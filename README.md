@@ -14,7 +14,8 @@ The complete scripting manual, beginner guide, and syntax specification live in 
 
 | Guide Chapter | What It Covers |
 | :--- | :--- |
-| [Home & Quick Start](docs/README.md) | 20 TPS execution model, script lifecycle, and 60-second first signal |
+| [Home & Quick Start](docs/README.md) | 20 TPS execution model, script lifecycle, and 60-second Signal & Network quick starts |
+| [Modes, Layouts & Windows](docs/modes.md) | Signal/Network modes, header layout, workspaces, and magnetic window snapping |
 | [1. Language Basics & Structure](docs/basics.md) | Comments, `%%` visual sections, identifiers, time literals, and semicolons |
 | [2. Aspects, Lamps & Outputs](docs/aspects.md) | `aspect` blocks, `set`, `unset`, `ALL`, `blink`, and fail-safe ordering |
 | [3. Conditions & Interlocking Logic](docs/conditions.md) | `mainloop`, `if`/`elif`/`else`, `is`/`is NOT`, lamp checks, and `AND`/`OR`/`NOT` |
@@ -22,7 +23,9 @@ The complete scripting manual, beginner guide, and syntax specification live in 
 | [5. Timing, Delays, Latches & Jumps](docs/flow.md) | Non-blocking `delay`, `resume after`, `nextaction`, `label`/`jump`, and `end` |
 | [6. Hardware, Feathers & Route Matrix](docs/components.md) | Lamps, single-route feathers, and `1x`/`2x` 5x7 alphanumeric matrix stencils |
 | [7. Desk Controls & Editor Tools](docs/controls.md) | Levers, knobs, switches, buttons, panel LEDs, linter, and autocomplete |
-| [8. Annotated Recipes & Troubleshooting](docs/examples.md) | Complete real-world scripts (MACLS, ABS cascade, speed supervision, overrides) |
+| [8. Track Map, Switches & Trains](docs/trackmap.md) | Horizontal/vertical VDU schematic, switches, routes, and discrete train stepping |
+| [9. Network & Interlock Scripting](docs/network.md) | `next`/`prev`, `block` occupancy, `train` speed/stop attributes, and overrides |
+| [10. Recipes & Troubleshooting](docs/examples.md) | Complete real-world scripts (MACLS, ABS cascade, speed supervision, overrides) |
 
 ---
 
@@ -120,9 +123,12 @@ For full explanations, operators, edge cases, and multi-section interlocking pat
 ## Included Presets & Examples
 
 - **Indian Railways 4-Aspect MACLS:** 4-aspect head with 3 directional feathers, position-light shunt signal, and alphanumeric stencil indicator.
-- **British Rail 4-Aspect with Matrix:** UK 4-aspect signal head with 5x7 LED stencil route box.
+- **German DB H/V (`Hp0/Hp1/Hp2/Sh1`):** Classic German main/shunt multi-lamp signal head.
+- **German DB Ks (`Hp0/Ks1/Ks2 + Zs3`):** Modern German combination signal with `Zs3` speed indicator stencil.
 - **French SNCF Combined Target Panel:** Combined panel featuring Carré, Sémaphore, Avertissement, and Voie Libre.
+- **British Rail 4-Aspect with Matrix:** UK 4-aspect signal head with 5x7 LED stencil route box.
 - **Ground Dwarf Position-Light Shunt:** Compact ground-mounted position-light shunting disc signal.
+- **6 Network Layouts:** ABS 4-Block Corridor, Station Junction & Loop, German DB Ks & H/V Junction, Terminal Station (3 Platforms), Double-Track Crossover, and Vertical Metro Corridor.
 - **9 Built-in Scripting Examples:** Automatic Signal Cascade, Visual Code Sections, Groups & Enum Variables, Delay & Sequencing, If & Conditions, Knobs with Enum, Buttons & Panel LEDs, Feathers & Route Matrix, and Jumps & Variables.
 
 ---
