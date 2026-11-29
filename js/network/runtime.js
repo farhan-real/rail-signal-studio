@@ -127,11 +127,13 @@
 
         hasTrainAheadOnBlock: function(sig) {
             if (!sig || !sig.blockId || !NetworkState.trains) return false;
+            var sPos = sig.pos !== undefined ? sig.pos : (sig.direction === 1 ? 0.85 : 0.15);
             for (var i = 0; i < NetworkState.trains.length; i++) {
                 var tr = NetworkState.trains[i];
                 if (tr.blockId !== sig.blockId) continue;
-                if (sig.direction === 1 && tr.offset > (sig.pos || 0.85) + 0.01) return true;
-                if (sig.direction === -1 && tr.offset < (sig.pos || 0.15) - 0.01) return true;
+                if (tr.direction !== sig.direction) return true;
+                if (sig.direction === 1 && tr.offset >= sPos - 0.02) return true;
+                if (sig.direction === -1 && tr.offset <= sPos + 0.02) return true;
             }
             return false;
         },
@@ -482,20 +484,31 @@
                 this.runAst(this.interlockRt, null, now);
             }
 
-            for (var i = 0; i < NetworkState.signals.length; i++) {
-                var sig = NetworkState.signals[i];
-                var sRt = this.signalRts[sig.id];
-                if (!NetworkTopology.isSignalPathConnected(sig.id)) {
-                    if (sRt) sRt.overridden = true;
-                    var dName = (sRt && sRt.ast && sRt.ast.aspects.DANGER) ? 'DANGER' : ((sRt && sRt.ast && sRt.ast.aspects.STOP) ? 'STOP' : null);
-                    if (dName && sig.currentAspect !== dName) {
-                        this.setSignalAspect(sig, dName);
-                    } else if (!dName) {
-                        sig.trainCommand = { action: 'STOP', maxSpeed: 0 };
+            for (var pass = 0; pass < 4; pass++) {
+                var anyChanged = false;
+                for (var i = 0; i < NetworkState.signals.length; i++) {
+                    var sig = NetworkState.signals[i];
+                    var sRt = this.signalRts[sig.id];
+                    var prevAsp = sig.currentAspect;
+                    if (!NetworkTopology.isSignalPathConnected(sig.id)) {
+                        if (sRt) sRt.overridden = true;
+                        var dName = (sRt && sRt.ast && sRt.ast.aspects.DANGER) ? 'DANGER' : ((sRt && sRt.ast && sRt.ast.aspects.STOP) ? 'STOP' : null);
+                        if (dName && sig.currentAspect !== dName) {
+                            this.setSignalAspect(sig, dName);
+                        } else if (!dName) {
+                            sig.trainCommand = { action: 'STOP', maxSpeed: 0 };
+                        }
                     }
+                    if (pass === 0 || (sRt && !sRt.holdUntil && !sRt.holdOnNext && Object.keys(sRt.delayedQueues).length === 0)) {
+                        if (sRt && sRt.ast) this.runAst(sRt, sig, now);
+                    }
+                    if (sig.currentAspect !== prevAsp) anyChanged = true;
                 }
-                if (sRt && sRt.ast) this.runAst(sRt, sig, now);
-                this.processSignalBlinks(sig, sRt, now);
+                if (!anyChanged) break;
+            }
+            for (var j = 0; j < NetworkState.signals.length; j++) {
+                var bSig = NetworkState.signals[j];
+                this.processSignalBlinks(bSig, this.signalRts[bSig.id], now);
             }
 
             SignalEvents.emit('network:tick');

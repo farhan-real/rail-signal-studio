@@ -18,12 +18,27 @@
             var idx = NetworkState.trains.length + 1;
             var id = opts.id || ('TRN_' + (100 + idx));
             while (this.getTrain(id)) { idx++; id = 'TRN_' + (100 + idx); }
+            var defDir = 1;
+            var blkSigs = NetworkTopology.getSignalsOnBlock(blk.id);
+            if (blkSigs.length > 0) {
+                defDir = blkSigs[0].direction;
+            } else {
+                var nPrev = NetworkTopology.getNextBlockFromNode(blk.fromNode, blk.id);
+                var nNext = NetworkTopology.getNextBlockFromNode(blk.toNode, blk.id);
+                var adjSigs = [];
+                if (nPrev) adjSigs = adjSigs.concat(NetworkTopology.getSignalsOnBlock(nPrev.id));
+                if (nNext) adjSigs = adjSigs.concat(NetworkTopology.getSignalsOnBlock(nNext.id));
+                if (adjSigs.length > 0) defDir = adjSigs[0].direction;
+            }
+            var finalDir = opts.direction !== undefined ? opts.direction : defDir;
+            var finalOff = opts.offset !== undefined ? opts.offset : (finalDir === -1 ? 0.75 : 0.25);
+
             var trn = {
                 id: id,
                 name: opts.name || id,
                 blockId: blk.id,
-                offset: opts.offset !== undefined ? opts.offset : 0.25,
-                direction: opts.direction !== undefined ? opts.direction : 1,
+                offset: finalOff,
+                direction: finalDir,
                 maxSpeed: opts.maxSpeed !== undefined ? opts.maxSpeed : 80,
                 status: opts.status || 'READY',
                 lastSignal: opts.lastSignal || null,
