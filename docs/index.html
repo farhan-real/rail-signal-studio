@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rail Signal Studio — Scripting Language Docs</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+    <style>
+        :root {
+            --theme-color: #2e68f8;
+            --bg-night: #090b10;
+            --bg-panel: #11141e;
+            --bg-card: #161a26;
+            --border-color: #272d3f;
+            --text-primary: #e6eaf2;
+            --text-secondary: #9aa5bc;
+            --accent-hover: #528bff;
+        }
+        html, body {
+            background-color: var(--bg-night);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .sidebar {
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        .sidebar .app-name-link {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .sidebar ul li a {
+            color: var(--text-secondary);
+            font-size: 13.5px;
+        }
+        .sidebar ul li a:hover {
+            color: var(--text-primary);
+        }
+        .sidebar ul li.active > a {
+            color: var(--accent-hover);
+            border-right: 2px solid var(--theme-color);
+            font-weight: 600;
+        }
+        .sidebar-nav > ul > li > p,
+        .sidebar-nav > ul > li > strong {
+            color: var(--text-primary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-top: 14px;
+            display: block;
+        }
+        .sidebar-toggle {
+            background-color: rgba(17, 20, 30, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+        .search {
+            border-bottom: 1px solid var(--border-color) !important;
+            padding: 8px 10px !important;
+        }
+        .search input {
+            background: var(--bg-night) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 6px 10px !important;
+        }
+        .search input:focus {
+            border-color: var(--theme-color);
+            outline: none;
+        }
+        .search .results-panel {
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .search .matching-post {
+            border-bottom: 1px solid var(--border-color);
+        }
+        .search p {
+            color: var(--text-secondary);
+        }
+        .content {
+            background-color: var(--bg-night);
+        }
+        .markdown-section {
+            color: var(--text-primary);
+            max-width: 900px;
+        }
+        .markdown-section h1,
+        .markdown-section h2,
+        .markdown-section h3,
+        .markdown-section h4 {
+            color: #ffffff;
+        }
+        .markdown-section h1,
+        .markdown-section h2 {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.35em;
+        }
+        .markdown-section a {
+            color: var(--accent-hover);
+            font-weight: 500;
+        }
+        .markdown-section code {
+            background-color: #191f2e;
+            color: #7df9ff;
+            border-radius: 3px;
+            padding: 2px 5px;
+            font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88em;
+        }
+        .markdown-section pre {
+            background-color: #0e121b !important;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+        .markdown-section pre > code {
+            background-color: transparent !important;
+            color: #d6deeb !important;
+            padding: 1.1em 1em;
+            line-height: 1.55;
+        }
+        .markdown-section blockquote {
+            background-color: var(--bg-card);
+            border-left: 4px solid var(--theme-color);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 0 6px 6px 0;
+        }
+        .markdown-section table {
+            display: table;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .markdown-section table tr {
+            background-color: var(--bg-night);
+            border-top: 1px solid var(--border-color);
+        }
+        .markdown-section table tr:nth-child(2n) {
+            background-color: #111520;
+        }
+        .markdown-section table th,
+        .markdown-section table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+        }
+        .markdown-section table th {
+            background-color: var(--bg-card);
+            color: #ffffff;
+        }
+        .markdown-section hr {
+            border-bottom: 1px solid var(--border-color);
+        }
+        .docsify-pagination-container {
+            border-top: 1px solid var(--border-color) !important;
+        }
+        .pagination-item-label,
+        .pagination-item-subtitle {
+            color: var(--text-secondary) !important;
+        }
+        .pagination-item-title {
+            color: var(--accent-hover) !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">Loading Rail Signal Studio Documentation...</div>
+    <script>
+        window.$docsify = {
+            name: 'Rail Signal Studio',
+            repo: 'https://github.com/farhan-real/rail-signal-studio',
+            homepage: 'README.md',
+            loadSidebar: 'sidebar.md',
+            subMaxLevel: 3,
+            auto2top: true,
+            search: {
+                maxAge: 86400000,
+                paths: 'auto',
+                placeholder: 'Search syntax, keywords, examples...',
+                noData: 'No matching documentation found.',
+                depth: 4
+            },
+            copyCode: {
+                buttonText: 'Copy',
+                errorText: 'Copy failed',
+                successText: 'Copied'
+            },
+            pagination: {
+                previousText: 'Previous Chapter',
+                nextText: 'Next Chapter',
+                crossChapter: true,
+                crossChapterText: true
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2/dist/docsify-copy-code.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify-pagination@2/dist/docsify-pagination.min.js"></script>
+</body>
+</html>

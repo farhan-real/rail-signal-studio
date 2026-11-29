@@ -1,2 +1,4 @@
-commit-names.md
-super_secret_folder/
+*.md
+!README.md
+!docs/*
+*secret*
