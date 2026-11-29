@@ -564,24 +564,30 @@ body.mode-network #wmDesktop { display: block !important; }
 /* Connected Pill Button Group in Viewport & WM Signal Toolbars */
 .viewport-toolbar .tool-btn,
 .wm-sig-toolbar .tool-btn {
-    border-radius: 6px;
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.08);
     box-shadow: none;
 }
 .viewport-toolbar .tool-btn:first-child,
-.wm-sig-toolbar .tool-btn:first-child { border-radius: 9999px 6px 6px 9999px; }
+.wm-sig-toolbar .tool-btn:first-child { border-radius: 9999px 0 0 9999px; }
 .viewport-toolbar .tool-btn:last-child,
-.wm-sig-toolbar .tool-btn:last-child { border-radius: 6px 9999px 9999px 6px; }
+.wm-sig-toolbar .tool-btn:last-child { border-radius: 0 9999px 9999px 0; }
 .viewport-toolbar .tool-btn:hover,
 .wm-sig-toolbar .tool-btn:hover {
     background: rgba(168, 199, 250, 0.18);
     color: #a8c7fa;
-    border-radius: 6px;
+    border-radius: 0;
 }
+.viewport-toolbar .tool-btn:active,
+.wm-sig-toolbar .tool-btn:active { border-radius: 0; }
 .viewport-toolbar .tool-btn:first-child:hover,
-.wm-sig-toolbar .tool-btn:first-child:hover { border-radius: 9999px 6px 6px 9999px; }
+.wm-sig-toolbar .tool-btn:first-child:hover,
+.viewport-toolbar .tool-btn:first-child:active,
+.wm-sig-toolbar .tool-btn:first-child:active { border-radius: 9999px 0 0 9999px; }
 .viewport-toolbar .tool-btn:last-child:hover,
-.wm-sig-toolbar .tool-btn:last-child:hover { border-radius: 6px 9999px 9999px 6px; }
+.wm-sig-toolbar .tool-btn:last-child:hover,
+.viewport-toolbar .tool-btn:last-child:active,
+.wm-sig-toolbar .tool-btn:last-child:active { border-radius: 0 9999px 9999px 0; }
 .wm-sig-toolbar > div { gap: 2px !important; }
 ::-webkit-scrollbar {
     width: 6px;
