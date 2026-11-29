@@ -73,7 +73,7 @@
             if (!sig) return { action: 'MOVE', maxSpeed: 80 };
             var cmd = sig.trainCommand || {};
             var asp = String(sig.currentAspect || '').toUpperCase();
-            if (cmd.action === 'STOP' || asp === 'DANGER' || asp === 'STOP' || asp === 'HP0' || asp === 'CAUTION') {
+            if (cmd.action === 'STOP' || asp === 'DANGER' || asp === 'STOP' || asp === 'HP0') {
                 return { action: 'STOP', maxSpeed: 0 };
             }
             if (cmd.action === 'MOVE') {

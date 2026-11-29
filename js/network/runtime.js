@@ -267,8 +267,8 @@
                 sig.matrix = SignalState.matrix;
             });
             var aspUp = aspectName.toUpperCase();
-            var defAct = (aspUp === 'DANGER' || aspUp === 'STOP' || aspUp === 'CAUTION') ? 'STOP' : 'MOVE';
-            var defSpd = (defAct === 'STOP') ? 0 : (aspUp === 'ATTENTION' ? 75 : 120);
+            var defAct = (aspUp === 'DANGER' || aspUp === 'STOP' || aspUp === 'HP0') ? 'STOP' : 'MOVE';
+            var defSpd = (defAct === 'STOP') ? 0 : (aspUp === 'CAUTION' ? 45 : (aspUp === 'ATTENTION' ? 75 : 120));
             sig.trainCommand = {
                 action: asp.trainAction || defAct,
                 maxSpeed: asp.trainMaxSpeed !== undefined ? asp.trainMaxSpeed : defSpd
