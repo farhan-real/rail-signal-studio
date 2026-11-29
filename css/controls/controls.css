@@ -3,13 +3,7 @@
     flex: 1;
     position: relative;
     overflow: auto;
-    background-color: #13161b;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
-    background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    background-color: #000000;
     touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 24px;
@@ -41,8 +35,8 @@
     z-index: 500 !important;
 }
 .draggable-wrapper.move-active .console-item {
-    border: 1px dashed var(--accent-hover);
-    background: #222733;
+    border: 1px dashed #3b82f6;
+    background: #141414;
 }
 
 /* 2D Live Grid Snap Coordinates Badge */
@@ -70,8 +64,8 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #3b4252;
-    border: 1.5px solid #6b768c;
+    background: #3f3f46;
+    border: 1.5px solid #71717a;
     cursor: pointer;
     z-index: 25;
     transition: background 0.12s, border-color 0.12s;
@@ -95,10 +89,9 @@
     position: absolute;
     top: 12px;
     right: -4px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-highlight);
+    background: #111111;
+    border: 1px solid #333333;
     border-radius: 3px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     padding: 5px;
     display: flex;
     flex-direction: column;
@@ -113,8 +106,8 @@
 .cmenu-row { display: flex; gap: 4px; align-items: center; }
 .cmenu-btn {
     flex: 1;
-    background: #23262c;
-    border: 1px solid var(--border-color);
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
     color: var(--text-primary);
     border-radius: 2px;
     padding: 4px 7px;
@@ -138,8 +131,8 @@
 }
 .cmenu-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); }
 .cmenu-input {
-    background: #14161a;
-    border: 1px solid var(--border-color);
+    background: #050505;
+    border: 1px solid #2a2a2a;
     color: var(--text-primary);
     border-radius: 2px;
     padding: 4px 6px;

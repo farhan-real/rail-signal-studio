@@ -182,11 +182,11 @@
                 for (var p = 1; p < drawPts.length; p++) dDraw += ' L ' + drawPts[p].x + ' ' + drawPts[p].y;
 
                 var isUnlined = !!unlined[blk.id];
-                var stroke = blk.occupied ? '#e04848' : (blk.lockedByRoute ? '#27ae60' : (isUnlined ? '#2d3442' : '#4b8fe2'));
+                var stroke = blk.occupied ? '#ef4444' : (blk.lockedByRoute ? '#10b981' : (isUnlined ? '#334155' : '#38bdf8'));
                 var width = isUnlined ? 3.5 : 5;
 
                 out += '<path class="tm-block-hit" data-block-id="' + blk.id + '" d="' + dHit + '" stroke="transparent" stroke-width="24" fill="none" style="cursor:pointer;"/>';
-                out += '<path d="' + dDraw + '" stroke="#0a0c10" stroke-width="10" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
+                out += '<path d="' + dDraw + '" stroke="#18181b" stroke-width="10" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
                 out += '<path d="' + dDraw + '" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linejoin="miter" stroke-linecap="butt" fill="none" pointer-events="none"/>';
 
                 var mid = this.evalBlockAt(basePts, 0.45);
@@ -245,7 +245,7 @@
 
                 out += '<g class="tm-signal-btn" data-signal-id="' + sig.id + '" style="cursor:pointer;">';
                 out += '  <line x1="' + pos.x + '" y1="' + pos.y + '" x2="' + sx + '" y2="' + sy + '" stroke="#475569" stroke-width="2"/>';
-                out += '  <rect x="' + (sx - pillW / 2) + '" y="' + (sy - pillH / 2) + '" width="' + pillW + '" height="' + pillH + '" rx="4" fill="#12151a" stroke="' + (isAct ? '#4b8fe2' : '#5c6678') + '" stroke-width="' + (isAct ? '2' : '1.4') + '"/>';
+                out += '  <rect x="' + (sx - pillW / 2) + '" y="' + (sy - pillH / 2) + '" width="' + pillW + '" height="' + pillH + '" rx="4" fill="#0a0a0a" stroke="' + (isAct ? '#4b8fe2' : '#5c6678') + '" stroke-width="' + (isAct ? '2' : '1.4') + '"/>';
                 for (var lc = 0; lc < litCols.length; lc++) {
                     var lx = sx - ((litCols.length - 1) * 5) + lc * 10;
                     out += '  <circle cx="' + lx + '" cy="' + sy + '" r="3.6" fill="' + litCols[lc] + '"/>';

@@ -3,16 +3,16 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
-    background: #0e1013;
+    background: #000000;
 }
 
 .tm-toolbar {
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 8px;
-    background: var(--bg-header);
-    border-bottom: 1px solid var(--border-color);
+    padding: 5px 8px;
+    background: #0d0d0d;
+    border-bottom: 1px solid #262626;
     overflow-x: auto;
     scrollbar-width: none;
     flex-shrink: 0;
@@ -20,8 +20,8 @@
 .tm-toolbar::-webkit-scrollbar { display: none; }
 
 .tm-tool-btn {
-    background: #22262f;
-    border: 1px solid #323844;
+    background: #161616;
+    border: 1px solid #2a2a2a;
     color: var(--text-secondary);
     border-radius: 3px;
     padding: 3px 8px;
@@ -32,7 +32,7 @@
 }
 .tm-tool-btn:hover { color: var(--text-primary); border-color: var(--border-highlight); }
 .tm-tool-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-.tm-tool-btn.is-play { background: #1d472e; border-color: #2ea043; color: #dcfce7; }
+.tm-tool-btn.is-play { background: #16a34a; border-color: #16a34a; color: #ffffff; }
 
 .tm-svg-wrap {
     flex: 1;
@@ -62,15 +62,14 @@
     position: absolute;
     bottom: 28px;
     left: 8px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-highlight);
+    background: #111111;
+    border: 1px solid #333333;
     border-radius: 3px;
     padding: 5px 8px;
     display: flex;
     align-items: center;
     gap: 5px;
     z-index: 30;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
     font-size: 11px;
 }
 
@@ -85,8 +84,8 @@
     display: flex;
     gap: 4px;
     padding: 6px 8px;
-    background: var(--bg-header);
-    border-bottom: 1px solid var(--border-color);
+    background: #0d0d0d;
+    border-bottom: 1px solid #262626;
     overflow-x: auto;
     flex-shrink: 0;
 }
@@ -99,19 +98,19 @@
 }
 
 .net-card {
-    background: #1f232b;
-    border: 1px solid #303642;
-    border-radius: 4px;
+    background: #141414;
+    border: 1px solid #262626;
+    border-radius: 3px;
     padding: 8px 10px;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     display: flex;
     flex-direction: column;
     gap: 5px;
 }
 
 .net-card.is-active {
-    border-color: var(--accent);
-    background: #1e2636;
+    border-color: #2563eb;
+    background: #0a1426;
 }
 
 .net-card-row {
@@ -124,26 +123,26 @@
 
 .net-badge {
     font-size: 9px;
-    font-weight: 600;
-    padding: 2px 5px;
+    font-weight: 700;
+    padding: 2px 6px;
     border-radius: 2px;
-    background: #2b2f38;
-    color: #c5ccd8;
+    background: #0a1930;
+    color: #60a5fa;
     text-transform: uppercase;
 }
 
-.net-badge.danger { background: #441c20; color: #fca5a5; }
-.net-badge.ok { background: #163826; color: #86efac; }
-.net-badge.warn { background: #423112; color: #fcd34d; }
+.net-badge.danger { background: #3b0a0a; color: #f87171; }
+.net-badge.ok { background: #052e16; color: #4ade80; }
+.net-badge.warn { background: #332005; color: #fbbf24; }
 
 .wm-sig-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    padding: 4px 8px;
-    background: var(--bg-header);
-    border-bottom: 1px solid var(--border-color);
+    padding: 5px 8px;
+    background: #0d0d0d;
+    border-bottom: 1px solid #262626;
     flex-shrink: 0;
 }
 
@@ -151,9 +150,9 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 8px;
-    background: var(--bg-header);
-    border-bottom: 1px solid var(--border-color);
+    padding: 5px 8px;
+    background: #0d0d0d;
+    border-bottom: 1px solid #262626;
     overflow-x: auto;
     flex-shrink: 0;
 }
@@ -164,8 +163,8 @@
     justify-content: space-between;
     gap: 6px;
     padding: 5px 8px;
-    background: var(--bg-header);
-    border-bottom: 1px solid var(--border-color);
+    background: #0d0d0d;
+    border-bottom: 1px solid #262626;
     flex-wrap: wrap;
     flex-shrink: 0;
 }

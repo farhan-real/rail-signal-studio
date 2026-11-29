@@ -5,10 +5,9 @@
     flex-direction: column;
     align-items: center;
     padding: 7px 12px;
-    border-radius: 4px;
-    border: 1px solid #2e3440;
-    background: linear-gradient(180deg, #1f232b 0%, #181b22 100%);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: 3px;
+    border: 1px solid #262626;
+    background: #111111;
     transition: border-color 0.12s, background 0.12s;
     overflow: visible;
 }
@@ -28,11 +27,10 @@
     left: 3px;
     width: 52px;
     height: 42px;
-    border: 1.5px solid #3f4757;
+    border: 1px solid #333333;
     border-bottom: none;
     border-radius: 26px 26px 0 0;
-    background: linear-gradient(180deg, #1a1e26 0%, #101217 100%);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+    background: #050505;
     box-sizing: border-box;
 }
 .lever-notch {
@@ -70,10 +68,10 @@
     cursor: grab;
 }
 .lever-handle:active { cursor: grabbing; transition: none; }
-.lever-rod { width: 4px; height: 48px; background: linear-gradient(90deg, #b5becb 0%, #727b89 55%, #49505d 100%); border-radius: 1px; box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.45); }
-.lever-grip { width: 14px; height: 32px; border-radius: 4px 4px 2px 2px; border: 1px solid rgba(0, 0, 0, 0.4); box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.45); }
+.lever-rod { width: 4px; height: 48px; background: #71717a; border-radius: 1px; }
+.lever-grip { width: 14px; height: 32px; border-radius: 3px 3px 2px 2px; border: 1px solid #000000; }
 .lever-latch-trigger { position: absolute; top: 22px; right: 11px; width: 4px; height: 20px; background: #8893a6; border-radius: 2px; border: 1px solid #2b313d; }
-.lever-pivot-bolt { position: absolute; top: 71px; left: 22px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #a3acb9 0%, #3a404d 80%); border: 1px solid #191c22; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); z-index: 3; }
+.lever-pivot-bolt { position: absolute; top: 71px; left: 22px; width: 14px; height: 14px; border-radius: 50%; background: #52525b; border: 1px solid #18181b; z-index: 3; }
 .lever-meta { margin-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
 .lever-label { font-size: 11px; font-weight: 600; color: var(--text-primary); }
 .lever-val { font-size: 9px; font-weight: 500; color: var(--text-secondary); }
@@ -98,9 +96,8 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: linear-gradient(145deg, #353c4a 0%, #171a21 100%);
-    border: 1px solid #3f4656;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: #1c1c1c;
+    border: 1px solid #333333;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -113,8 +110,8 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: radial-gradient(circle at 40% 35%, #2c323e 0%, #161920 100%);
-    border: 1px solid #3b4250;
+    background: #111111;
+    border: 1px solid #333333;
     position: relative;
     transition: transform 0.12s ease-out;
 }
@@ -134,8 +131,8 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: linear-gradient(145deg, #333946 0%, #1c2028 100%);
-    border: 1px solid #3b4250;
+    background: #222222;
+    border: 1px solid #3f3f46;
 }
 .knob-ticks-layer {
     position: absolute;
@@ -184,8 +181,7 @@
 .knob-dial-label.active {
     color: #ffffff;
     font-weight: 700;
-    background: #283040;
-    border: 1px solid #4782f5;
+    background: #2563eb;
 }
 .knob-meta { margin-top: 4px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .knob-label { font-size: 11px; font-weight: 600; color: var(--text-primary); }
